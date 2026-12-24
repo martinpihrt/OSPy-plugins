@@ -60,6 +60,7 @@ class MCPPluginIntegrationTests(unittest.TestCase):
         self.m.stop()
         self.m.plugin_options['enabled'] = False
         self.m.plugin_options['use_footer'] = True
+        self.m.plugin_options['oauth_enabled'] = False
 
     def test_native_reads_and_versions(self):
         tools = self.m.tools()
@@ -302,9 +303,13 @@ class MCPPluginIntegrationTests(unittest.TestCase):
                                        globals=template_globals(), cache=False)
         with ExitStack() as stack:
             stack.enter_context(patch.object(server, 'session', session))
-            for page in (self.m.settings_page, self.m.status_json, self.m.install_json, self.m.help_page):
+            for page in (self.m.settings_page, self.m.status_json, self.m.install_json, self.m.help_page, self.m.consent_page):
                 stack.enter_context(patch.object(page, 'plugin_render', renderer, create=True))
-            app = web.application(('/plugins', plugins.get_app()), {})
+            if importlib.util.find_spec('ospy.mcp_bridge') is not None:
+                from ospy import mcp_bridge
+                app = web.application(('/mcp_authorize', mcp_bridge.consent_page, '/plugins', plugins.get_app()), {})
+            else:
+                app = web.application(('/plugins', plugins.get_app()), {})
             yield app, session
 
     def assert_settings_redirect(self, response):
@@ -388,6 +393,190 @@ class MCPPluginIntegrationTests(unittest.TestCase):
             self.m._installer = previous
             self.m.store().update(identifier, 'delete')
 
+
+    @contextmanager
+    def oauth_context(self):
+        from plugins.mcp_server import oauth_ui
+        saved = {k:self.m.plugin_options[k] for k in ('enabled','oauth_enabled','oauth_resource')}
+        previous = self.m._oauth
+        with ExitStack() as stack:
+            for name,value in dict(no_password=False,first_installation=False,admin_user='mcp-admin',
+                    password_hash='test-hash-not-a-real-password',password_salt='test-salt',
+                    two_factor_method='none',two_factor_secret='').items():
+                stack.enter_context(patch.object(options,name,value))
+            self.m._oauth = None
+            self.m.plugin_options['enabled'] = True
+            self.m.plugin_options['oauth_enabled'] = True
+            self.m.plugin_options['oauth_resource'] = 'https://controller.example/mcp'
+            try:yield oauth_ui
+            finally:
+                for key,value in saved.items():self.m.plugin_options[key]=value
+                self.m._oauth=previous
+
+    def new_oauth_request(self):
+        import secrets
+        provider=self.m.get_oauth_provider()
+        client=dict(client_id=secrets.token_hex(16),client_name='<script>untrusted client</script>',
+            redirect_uris=['https://chatgpt.example/callback'],token_endpoint_auth_method='none',scope='read control')
+        provider.store.register(client)
+        return provider.store.begin(client,dict(scopes=['read','control'],resource=provider.store.resource,
+            code_challenge='a'*43,redirect_uri=client['redirect_uris'][0],redirect_uri_provided_explicitly=True,state='state'))
+
+    def test_oauth_consent_read_default_csrf_escaping_and_callback(self):
+        if importlib.util.find_spec('ospy.mcp_bridge') is None:
+            self.skipTest('OAuth consent requires the companion OSPy update')
+        from urllib.parse import urlencode, urlsplit, parse_qs
+        with self.oauth_context(), self.route_app() as (app,session):
+            session.visitor='mcp-admin'
+            identifier=self.new_oauth_request()
+            response=app.request('/mcp_authorize?'+urlencode({'request':identifier}))
+            self.assertEqual(response.status,'200 OK',response.data)
+            body=response.data.decode()
+            self.assertIn('&lt;script&gt;untrusted client&lt;/script&gt;',body)
+            self.assertIn('name="read" checked',body)
+            self.assertNotIn('name="control" checked',body)
+            self.assertEqual(response.headers['X-Frame-Options'],'DENY')
+            form=dict(request=identifier,action='approve',read='on',csrf='wrong')
+            self.assertEqual(app.request('/mcp_authorize',method='POST',data=urlencode(form)).status,'403 Forbidden')
+            self.assertIsNotNone(self.m.get_oauth_provider().store.pending(identifier))
+            form['csrf']='route-csrf'
+            response=app.request('/mcp_authorize',method='POST',data=urlencode(form))
+            self.assertEqual(response.status,'303 See Other',response.data)
+            callback=urlsplit(response.headers['Location'])
+            self.assertEqual(callback.netloc,'chatgpt.example')
+            query=parse_qs(callback.query)
+            self.assertEqual(query['state'],['state'])
+            self.assertEqual(query['iss'],['https://controller.example/mcp/oauth'])
+            provider=self.m.get_oauth_provider()
+            with provider.store.base.connect() as db:
+                from plugins.mcp_server.oauth_store import digest
+                import json
+                data=json.loads(db.execute('SELECT data FROM oauth_codes WHERE digest=?',(digest(query['code'][0]),)).fetchone()[0])
+            self.assertEqual(data['scopes'],['read'])
+            self.assertIsNone(provider.store.pending(identifier))
+
+    def test_oauth_login_return_and_metadata_only_when_enabled(self):
+        import importlib.util
+        if importlib.util.find_spec('ospy.mcp_bridge') is None:
+            self.skipTest('OAuth login integration requires the companion OSPy update')
+        from ospy import mcp_bridge
+        from urllib.parse import urlencode,urlsplit
+        import json,web
+        with self.oauth_context(),self.route_app() as (plugin_app,session):
+            identifier=self.new_oauth_request()
+            session.validated=False
+            response=plugin_app.request('/mcp_authorize?'+urlencode({'request':identifier}))
+            self.assertEqual(response.status,'303 See Other')
+            self.assertEqual(urlsplit(response.headers['Location']).path,'/login')
+            self.assertEqual(session['mcp_oauth_return'],identifier)
+            session.validated=True;session.visitor='mcp-admin'
+            class Continue:
+                def GET(self):mcp_bridge.continue_login();return 'home'
+            app=web.application(('/',Continue,'/metadata/([^/]+)/(.*)',mcp_bridge.metadata_page),{})
+            response=app.request('/')
+            self.assertEqual(urlsplit(response.headers['Location']).path,'/mcp_authorize')
+            self.assertNotIn('mcp_oauth_return',session)
+            response=app.request('/metadata/authorization-server/mcp/oauth')
+            self.assertEqual(json.loads(response.data)['issuer'],'https://controller.example/mcp/oauth')
+            self.m.plugin_options['oauth_enabled']=False
+            self.assertEqual(app.request('/metadata/authorization-server/mcp/oauth').status,'404 Not Found')
+
+    def test_oauth_owner_requires_actual_password_admin_and_revokes_after_change(self):
+        from types import SimpleNamespace
+        from ospy.users import users
+        with self.oauth_context() as ui,self.route_app() as (app,session):
+            session.visitor='mcp-admin'
+            first=ui.owner_state('mcp-admin')
+            self.assertTrue(first);self.assertEqual(ui.current_admin(),'mcp-admin')
+            with patch.object(options,'no_password',True):self.assertIsNone(ui.owner_state('mcp-admin'))
+            with patch.object(options,'first_installation',True):self.assertIsNone(ui.owner_state('mcp-admin'))
+            with patch.object(options,'password_hash','changed'):self.assertNotEqual(first,ui.owner_state('mcp-admin'))
+            session.validated=False;self.assertIsNone(ui.current_admin());session.validated=True
+            session.category='user';self.assertIsNone(ui.current_admin());session.category='admin'
+            account=SimpleNamespace(category='2',password_hash='hash',password_salt='salt',two_factor_method='none',two_factor_secret='')
+            with patch.object(users,'find_by_name',return_value=account):
+                self.assertTrue(ui.owner_state('additional-admin'))
+                account.category='1';self.assertIsNone(ui.owner_state('additional-admin'))
+
+    def test_oauth_denial_and_wrong_session_cannot_issue_code(self):
+        if importlib.util.find_spec('ospy.mcp_bridge') is None:
+            self.skipTest('OAuth consent requires the companion OSPy update')
+        from urllib.parse import urlencode,parse_qs,urlsplit
+        with self.oauth_context(),self.route_app() as (app,session):
+            session.visitor='mcp-admin'
+            identifier=self.new_oauth_request()
+            form=dict(request=identifier,action='approve',read='on',csrf='route-csrf')
+            self.assertEqual(app.request('/mcp_authorize',method='POST',data=urlencode(form)).status,'403 Forbidden')
+            app.request('/mcp_authorize?'+urlencode({'request':identifier}))
+            form['action']='deny'
+            response=app.request('/mcp_authorize',method='POST',data=urlencode(form))
+            query=parse_qs(urlsplit(response.headers['Location']).query)
+            self.assertEqual(query['error'],['access_denied']);self.assertNotIn('code',query)
+            session.category='user';identifier=self.new_oauth_request()
+            self.assertEqual(app.request('/mcp_authorize?'+urlencode({'request':identifier})).status,'403 Forbidden')
+
+    def test_oauth_existing_password_login_resumes_explicit_consent(self):
+        if importlib.util.find_spec('ospy.mcp_bridge') is None:
+            self.skipTest('OAuth consent requires the companion OSPy update')
+        from ospy import webpages, mcp_bridge
+        from ospy.helpers import password_hash
+        from urllib.parse import urlencode, urlsplit
+        import web
+        with self.oauth_context(), self.route_app() as (plugin_app, session):
+            options.password_hash = password_hash('isolated-test-password', options.password_salt)
+            session.validated=False;session.category='public';session.visitor='Unknown'
+            identifier=self.new_oauth_request()
+            response=plugin_app.request('/mcp_authorize?'+urlencode({'request':identifier}))
+            self.assertEqual(urlsplit(response.headers['Location']).path,'/login')
+            login_app=web.application(('/login',webpages.login_page,'/',webpages.home_page),{})
+            with patch.object(webpages,'report_login'),patch.object(webpages.autologin,'revoke_cookie_token'):
+                response=login_app.request('/login',method='POST',data=urlencode(dict(username='mcp-admin',
+                    password='isolated-test-password',csrf='route-csrf')))
+            self.assertEqual(response.status,'303 See Other',response.data)
+            self.assertTrue(session.validated)
+            response=login_app.request('/')
+            self.assertEqual(urlsplit(response.headers['Location']).path,'/mcp_authorize')
+            self.assertIsNotNone(self.m.get_oauth_provider().store.pending(identifier))
+            # Login only resumes the page; no consent/code has been issued yet.
+            response=plugin_app.request('/mcp_authorize?'+urlencode({'request':identifier}))
+            self.assertEqual(response.status,'200 OK',response.data)
+
+    def test_oauth_configuration_requires_secure_login_and_canonical_allowed_host(self):
+        if importlib.util.find_spec('ospy.mcp_bridge') is None:
+            self.assertIsNone(self.m.get_oauth_provider())
+            return
+        with self.oauth_context(), self.route_app() as (app,session):
+            session.visitor='mcp-admin'
+            values=dict(self.m.plugin_options,oauth_enabled='on',enabled='on',allowed_hosts='controller.example')
+            self.assertTrue(self.m.normalize_settings(values)['oauth_enabled'])
+            for url in ('http://controller.example/mcp','https://controller.example/mcp?token=x','https://controller.example/other'):
+                with self.assertRaises(ValueError):self.m.normalize_settings(dict(values,oauth_resource=url))
+            with self.assertRaises(ValueError):self.m.normalize_settings(dict(values,allowed_hosts='localhost:8765'))
+            with patch.object(options,'no_password',True):
+                with self.assertRaises(ValueError):self.m.normalize_settings(values)
+
+    def test_oauth_system_backup_keeps_grants_refresh_and_revocation(self):
+        import tempfile
+        from ospy import backup
+        from plugins.mcp_server.security import Store
+        from plugins.mcp_server.oauth_store import OAuthStore
+        with self.oauth_context() as ui,tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);base=Store(root/'ospy/data/mcp/mcp.sqlite3')
+            oauth=OAuthStore(base,'https://controller.example/mcp',ui.owner_state)
+            client=dict(client_id='backup-test-client-123',client_name='Backup test',redirect_uris=['https://chatgpt.example/callback'],token_endpoint_auth_method='none')
+            oauth.register(client)
+            request=oauth.begin(client,dict(scopes=['read'],resource=oauth.resource,code_challenge='a'*43,
+                redirect_uri=client['redirect_uris'][0],redirect_uri_provided_explicitly=True,state='state'))
+            _,code=oauth.approve(request,'mcp-admin',['read'],True)
+            pair=oauth.exchange_code(client['client_id'],code)
+            archive=backup.create_system_backup(root=root)
+            target=root/'restored';staging,_=backup.stage_restore(archive,root=target)
+            backup.apply_staged_restore(staging,root=target)
+            restored=OAuthStore(Store(target/'ospy/data/mcp/mcp.sqlite3'),oauth.resource,ui.owner_state)
+            self.assertIsNotNone(restored.access(pair['access_token']))
+            self.assertIsNotNone(restored.refresh(client['client_id'],pair['refresh_token']))
+            restored.revoke(restored.access(pair['access_token'])['grant_id'])
+            self.assertIsNone(restored.access(pair['access_token']))
 
 
 if __name__ == '__main__':

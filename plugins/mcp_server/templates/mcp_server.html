@@ -1,11 +1,11 @@
-$def with(settings, clients, audit, state, message, missing, version)
+$def with(settings, clients, audit, state, message, missing, version, oauth=None)
 $var title: $_('MCP Server')
 $var page: plugins
 $code:
     job = state.get('installation', {'message': _('No dependency installation has been started.'), 'active': False, 'output': []})
 
-<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.0.4">
-<script src="/plugins/mcp_server/static/mcp_server.js?v=1.0.4" defer></script>
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.0">
+<script src="/plugins/mcp_server/static/mcp_server.js?v=1.1.0" defer></script>
 <div id="mcpServer" data-status-url="$plugins.plugin_url('mcp_server.status_json')" data-ready-text="$_('Ready')" data-install-text="$_('Install dependencies')" data-installing-text="$_('Installing dependencies')" data-failed-text="$_('Live status could not be loaded. Check the connection or sign in again.')">
     <div class="title">$_('MCP Server')</div>
     <div class="mcpActions"><a class="button upload mcpHelp" href="$plugins.plugin_url('mcp_server.help_page')">$_('Help')</a><a class="button refresh" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Refresh')</a></div>
@@ -45,7 +45,10 @@ $code:
                 <tr><td><label for="mcpDuration">$_('Maximum manual irrigation duration (seconds)'):</label></td><td><input id="mcpDuration" type="number" name="maximum_seconds" value="$settings['maximum_seconds']" min="1" max="59999" required></td></tr>
                 <tr><td><label for="mcpHosts">$_('Allowed HTTP Host values (comma separated)'):</label></td><td><input id="mcpHosts" type="text" name="allowed_hosts" value="$settings['allowed_hosts']" required></td></tr>
                 <tr><td><label for="mcpOrigins">$_('Allowed HTTPS browser origins (comma separated)'):</label></td><td><input id="mcpOrigins" type="text" name="allowed_origins" value="$settings['allowed_origins']"></td></tr>
+                <tr><td>$_('Enable OAuth for ChatGPT'):</td><td><label class="mcpSwitch"><input type="checkbox" role="switch" name="oauth_enabled" aria-label="$_('Enable OAuth for ChatGPT')" $:('checked' if settings['oauth_enabled'] else '')><span aria-hidden="true"></span></label></td></tr>
+                <tr><td><label for="mcpOAuthResource">$_('Public HTTPS MCP URL'):</label></td><td><input id="mcpOAuthResource" type="url" name="oauth_resource" value="$settings['oauth_resource']" placeholder="https://ospy.example.cz/mcp"></td></tr>
             </tbody></table>
+            <p>$_('OAuth requires the companion OSPy login integration, a configured administrator password and the public hostname in Allowed HTTP Host values. Fixed client tokens continue to work.')</p>
             <div class="mcpActions"><button class="button submit" type="submit">$_('Save settings')</button></div>
         </form>
     </details>
@@ -88,6 +91,28 @@ $code:
                 </form>
             </article>
     </section>
+    $if oauth:
+        <section class="mcpCard">
+            <h3>$_('OAuth connections')</h3>
+            <p>$_('Revoke a connection to invalidate its access and refresh tokens. Delete an OAuth client to remove all its connections. Client secrets and OAuth tokens are never displayed here.')</p>
+            $for grant in oauth.store.grants():
+                <form method="post" action="$plugins.plugin_url('mcp_server.settings_page')" class="mcpClient">
+                    $:csrf_input()
+                    <input type="hidden" name="action" value="oauth_revoke">
+                    <input type="hidden" name="grant" value="$grant['id']">
+                    <p>$grant['name'] · $grant['subject'] · $(', '.join(grant['scopes'])) · $(_('Enabled') if grant['enabled'] else _('Revoked'))</p>
+                    <button class="button danger" type="submit">$_('Revoke')</button>
+                </form>
+            <details><summary>$_('Registered OAuth clients')</summary>
+                $for client in oauth.store.clients():
+                    <form method="post" action="$plugins.plugin_url('mcp_server.settings_page')" class="mcpRow">
+                        $:csrf_input()
+                        <input type="hidden" name="action" value="oauth_delete_client">
+                        <input type="hidden" name="client" value="$client['id']">
+                        <span>$client['name']</span><button class="button danger" type="submit">$_('Delete')</button>
+                    </form>
+            </details>
+        </section>
     <section class="mcpCard">
         <h3>$_('Audit log')</h3>
         <p>$_('The last 2000 records are retained; this page shows the latest 100. Parameters, response bodies and tokens are never recorded.')</p>

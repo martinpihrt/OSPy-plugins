@@ -1,6 +1,6 @@
 # MCP Server for OSPy
 
-Plugin version: **1.0.4**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
+Plugin version: **1.1.0**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
 
 ## Requirements and installation
 
@@ -44,9 +44,9 @@ Saving listener settings stops the old listener before starting the replacement.
 
 Create a separate named client for each AI application. Each client has its own random token, enabled state and permissions. New clients default to `read` only. Permissions are independent: `configure` does not automatically grant `read` or `control`. Administrators can show/copy a token, change permissions, rotate the token, revoke the client or delete it. Rotation invalidates the old token and enables the replacement.
 
-Every HTTP request requires `Authorization: Bearer <token>`. URL tokens and OSPy login passwords are not accepted as MCP authentication. Discovery lists only permitted tools, and execution rechecks permissions. Revocation affects subsequent requests and operations that have not started; it does not roll back operations already in progress. Stateless HTTP does not require session termination to revoke a token.
+Every MCP data request requires `Authorization: Bearer <token>`. URL tokens and OSPy login passwords are not accepted as MCP authentication. Discovery lists only permitted tools, and execution rechecks permissions. Revocation affects subsequent requests and operations that have not started; it does not roll back operations already in progress. Stateless HTTP does not require session termination to revoke a token.
 
-Client credentials, permissions and the bounded audit are stored locally in **`ospy/data/mcp/mcp.sqlite3`**, underneath OSPy's configured data directory. This is not a copy of station, program or configuration data: tools access native OSPy objects directly. On POSIX, the MCP directory is restricted to mode 0700 and its database to 0600; Windows access is governed by its ACL. Tokens are intentionally recoverable so administrators can display them again. Clipboard copying requires a secure browser context; otherwise the token is revealed and selected for manual copying.
+Client credentials, permissions and the bounded audit are stored locally in **`ospy/data/mcp/mcp.sqlite3`**, underneath OSPy's configured data directory. This is not a copy of station, program or configuration data: tools access native OSPy objects directly. On POSIX, the MCP directory is restricted to mode 0700 and its database to 0600; Windows access is governed by its ACL. Fixed client tokens are intentionally recoverable so administrators can display them again. Clipboard copying requires a secure browser context; otherwise the token is revealed and selected for manual copying.
 
 OSPy's SQL settings store manages configuration snapshots, not arbitrary independently updated tables. Database Connector provides external MySQL/MariaDB storage and can defer writes during outages. MCP authentication and revocation require immediate local transactions, so they do not depend on Database Connector availability. The common system backup includes the MCP database as a verified, consistent SQLite snapshot and validates it before restoration. Protect those backups as credentials: restoring an older backup also restores its saved client/token state. Rotate or revoke credentials afterward if appropriate. No MCP tool exposes archive contents or the credential database.
 
@@ -177,7 +177,7 @@ From the plugin repository:
 
 ```sh
 python -m pip install -r plugins/mcp_server/requirements.txt
-python -m unittest tests.test_mcp_server tests.test_mcp_dependencies tests.test_mcp_integration -v
+python -m unittest tests.test_mcp_server tests.test_mcp_dependencies tests.test_mcp_oauth tests.test_mcp_integration -v
 python tools/generate_plugin_table.py --check
 python -m unittest discover -s tests -v
 ```
@@ -189,3 +189,50 @@ The initial local Python 3.13 verification on Windows passed 519 core tests with
 The 1.0.1 local Python 3.13 verification passed 523 core tests (two expected POSIX-shell skips) and 252 plugin tests. New coverage checks mounted plugin redirects for every client action, settings and the no-JavaScript installer fallback; the background endpoint and CSRF; sanitized live status; captured output, failure reporting, retention, output limits, timeout and cancellation. An isolated browser preview using the real OSPy base template confirmed the blue panels and switches, no repeated version line, installation progress and failure details without navigation, and client creation returning to the MCP page. The preview used a simulated installer and did not update Raspberry Pi packages.
 
 The installer-migration and all-language follow-up passed 544 core tests (two expected POSIX-shell skips) and 253 plugin tests locally on Python 3.13. Executable isolated Bash tests cover fresh setup, existing service migration, repeated runs, preparation failure, conflicting service configuration, restart failure/loops and restoration of the prior state. Packaged PO/MO tests cover all seven languages and format fields. Real apt/systemd migration on Raspberry Pi remains a deployment acceptance check; the reported manual virtual-environment conversion is separate evidence.
+
+## ChatGPT with OAuth
+
+OAuth is optional and disabled by default. Existing fixed Bearer tokens continue to work for Codex and other native clients. Enable **Enable OAuth for ChatGPT** only after installing the companion OSPy login/discovery update, configuring the administrator password and completing initial setup. Passwordless installations cannot authorize OAuth clients. The plugin uses the existing OSPy administrator login, including configured two-factor authentication, followed by a separate permission consent page. An existing login alone never grants access.
+
+Set **Public HTTPS MCP URL** to the canonical endpoint, for example `https://ospy.example.cz/mcp`, and include `ospy.example.cz` in **Allowed HTTP Host values**. The URL must use HTTPS and the exact `/mcp` path, without query parameters or a fragment. It identifies the OAuth resource; its issuer is `https://ospy.example.cz/mcp/oauth`. Keep the MCP listener on loopback behind the HTTPS proxy. Enable the listener explicitly and save. Changing the public URL invalidates access bound to the previous URL; reconnect clients using the new endpoint.
+
+Route the complete `/mcp` subtree to port 8765, and keep the OSPy web interface and `/.well-known/` discovery on port 8080. For Cloudflare Tunnel, put a route with path expression `^/mcp(?:/.*)?$` and service `http://127.0.0.1:8765` **before** the generic hostname route to `http://127.0.0.1:8080`. An exact `/mcp` rule misses OAuth endpoints; a generic hostname route placed first also captures MCP traffic. Preserve Host, Authorization, form bodies and query parameters. Browser login must reach the same public OSPy hostname; an extra Cloudflare Access login is not a replacement for MCP OAuth and requires separate client support.
+
+For Nginx, proxy both `location = /mcp` and `location /mcp/` to `http://127.0.0.1:8765` without rewriting the URI. Route `location /` to the existing OSPy web server on `http://127.0.0.1:8080`. Preserve Host and Authorization, disable buffering, set the body allowance to 64 KiB, and keep credentials out of access logs. The existing MCP-only proxy example below needs this additional `/mcp/` location when OAuth is enabled.
+
+The public discovery endpoints return configuration, not OSPy data:
+
+- `https://ospy.example.cz/.well-known/oauth-authorization-server/mcp/oauth`
+- `https://ospy.example.cz/.well-known/oauth-protected-resource/mcp`
+- `https://ospy.example.cz/mcp/oauth/resource-metadata`, also advertised by the unauthenticated `/mcp` response in its `WWW-Authenticate` header.
+
+The discovery endpoints require no Bearer token. An unauthenticated `/mcp` request must still return HTTP 401. Check that the metadata contains your configured HTTPS issuer/resource and that the authorize, token, register and revoke URLs use the correct public hostname. HTML from the OSPy Home page, a Cloudflare login page or HTTP 502 indicates routing/login configuration to repair before creating the ChatGPT connection.
+
+### Create the connection in ChatGPT
+
+Use the **ChatGPT web interface on a computer**, rather than the mobile app. Availability and creation permissions depend on the account, plan and workspace policy. If the controls below are absent, check the current OpenAI instructions and workspace permissions; enabling OAuth in OSPy does not add eligibility to the ChatGPT account.
+
+1. Open [Plugins in ChatGPT](https://chatgpt.com/plugins).
+2. Select **+**, then **Add custom MCP server**.
+3. Enter **OSPy** as the name and optionally add a description.
+4. Under **Connection**, enter your public HTTPS MCP endpoint, for example `https://ospy.example.cz/mcp`.
+5. Select **OAuth** authentication. OSPy supports dynamic client registration, so the client can register its exact callback URI; do not paste a fixed Codex token into an OAuth client-secret field or guess a callback URL. The plugin does not fetch arbitrary client metadata URLs and does not provide OpenID Connect ID tokens.
+6. Review ChatGPT's warning, acknowledge it and select **Create as a plugin**. When the authorization prompt opens, sign in with an existing OSPy administrator account and complete any configured two-factor verification.
+7. Check the client name and complete redirect URI on OSPy's consent page. The client name is self-reported, so approve only the connection you just started. Leave **Read** selected for the first test. **Control** and **Configure** are independent and appear only when requested by the client. Reject an unexpected request.
+8. Complete creation and review the discovered tools. Install the resulting connection, start a new conversation and select OSPy using **@**. Ask for the OSPy version and current status. Confirm that read-only access does not expose control/configuration tools.
+
+The exact labels can change. These steps and the web-only creation requirement were checked against [OpenAI's custom MCP connection guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) and [Connect and test your plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt). Local SDK tests verify this server's OAuth flow; they do not establish that a specific ChatGPT account has completed production authorization.
+
+### Permissions, renewal and revocation
+
+Authorization uses a short-lived, single-use code and mandatory PKCE S256. Redirect URIs match the registered value exactly. Requests and tokens are bound to the configured MCP resource. The consent page requires a validated administrator session, a session-bound request and CSRF verification; merely visiting it does not approve access. The default selected permission is `read` when requested, and approval can narrow the requested permissions.
+
+Access tokens last 15 minutes. A connection can renew access for up to 30 days from consent. Each refresh rotates the refresh token and replaces the previous access token. Reuse of an old refresh token revokes the whole connection. Refresh tokens are issued directly for approved grants; this server does not require the OpenID Connect `offline_access` scope. OAuth clients should serialize refresh attempts and save the replacement pair before making further requests.
+
+In **OAuth connections**, revoke a grant to invalidate subsequent access and renewal, or delete its registered client to remove all of that client's connections. Password changes, administrator-role removal, account deletion, changed two-factor settings and passwordless mode invalidate affected grants. Disabling OAuth stops accepting its tokens while fixed client tokens continue to work; it does not erase stored grants. Reconnecting after expiry/revocation requires a new consent.
+
+OAuth grants, registered clients and hashed authorization/access/refresh credentials share the existing `ospy/data/mcp/mcp.sqlite3` database. Fixed tokens remain recoverable for the requested show/copy feature; OAuth tokens are never displayed. Registered confidential-client secrets are protected by database permissions and backups. System backup includes the OAuth tables with the existing credential snapshot. Restore brings back the saved grant/revocation state, so protect backups and revoke connections when appropriate.
+
+Registration is bounded to 100 clients and 10 accepted registrations per minute; expired unused registrations are removed after one day. Pending requests last ten minutes and are capped at 200, with 60 accepted authorizations per minute. Codes last two minutes, grants are capped at 100 and each grant retains at most 4096 refresh-token records for replay detection. Administrators can remove unused registered clients in settings. These limits supplement the listener's body/concurrency limits; use proxy rate limiting for a public installation.
+
+The 1.1.0 OAuth verification passed the complete local OSPy suite (531 tests, two expected POSIX skips), the plugin suite and plugin-owned integration cases. Coverage includes real SDK HTTP with OAuth and fixed tokens, registration, PKCE, audience/redirect checks, refresh replay revocation, HTTP Basic/public clients, the actual OSPy password login and fixed consent return, explicit permission consent, CSRF, account changes and system backup. The old master baseline keeps fixed-token features and rejects OAuth without the companion core support. All seven catalogs contain 8,313 current keys with compiled MO files. New OAuth translations were supplied directly after Google Translate returned HTTP 429; this does not represent independent linguistic review in every language. Actual ChatGPT authorization and Raspberry Pi acceptance remain deployment checks.

@@ -15,7 +15,7 @@ from plugins import PluginOptions, get_runtime, plugin_url
 from ospy.helpers import verify_csrf
 from ospy.log import log
 from ospy.options import OPTIONS_FILE
-from ospy.webpages import ProtectedPage, showInFooter, clear_plugin_runtime_data
+from ospy.webpages import WebPage, ProtectedPage, showInFooter, clear_plugin_runtime_data
 
 from .security import Store
 from .dependencies import DependencyInstaller
@@ -23,11 +23,12 @@ from .dependencies import DependencyInstaller
 NAME = 'MCP Server'
 MENU = _('Package: MCP Server')
 LINK = 'settings_page'
-VERSION = '1.0.4'
+VERSION = '1.1.0'
 REQUIREMENTS = ('mcp>=1.30,<2', 'uvicorn>=0.35,<1', 'jsonschema>=4.23,<5')
 plugin_options = PluginOptions(NAME, {
     'enabled': False, 'use_footer': True, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
     'allowed_hosts': '127.0.0.1:8765,localhost:8765,[::1]:8765', 'allowed_origins': '',
+    'oauth_enabled': False, 'oauth_resource': '',
 })
 runtime = get_runtime('mcp_server')
 _lock = threading.RLock()
@@ -37,6 +38,7 @@ _tools = None
 _owners = {}
 _state = 'disabled'
 _installer = None
+_oauth = None
 
 
 def store():
@@ -46,6 +48,25 @@ def store():
             data_root = os.path.dirname(os.path.dirname(os.path.abspath(OPTIONS_FILE)))
             _store = Store(os.path.join(data_root, 'mcp', 'mcp.sqlite3'))
         return _store
+
+
+def get_oauth_provider():
+    global _oauth
+    if (not plugin_options['oauth_enabled'] or missing_dependencies()
+            or importlib.util.find_spec('ospy.mcp_bridge') is None):
+        return None
+    from .oauth_ui import checked_resource, owner_state
+    try:
+        resource = checked_resource(plugin_options['oauth_resource'])
+    except ValueError:
+        return None
+    with _lock:
+        if _oauth is None or _oauth.store.resource != resource:
+            from .oauth_store import OAuthStore
+            from .oauth_provider import Provider
+            consent_url = resource[:-4] + '/mcp_authorize'
+            _oauth = Provider(OAuthStore(store(), resource, owner_state), consent_url)
+        return _oauth
 
 
 def missing_dependencies():
@@ -88,7 +109,19 @@ def normalize_settings(q):
                 parsed.path or parsed.query or parsed.fragment or '*' in origin):
             raise ValueError('invalid_origin')
         _ = parsed.port
-    return dict(enabled=q.get('enabled') == 'on', use_footer=q.get('use_footer') == 'on',
+    oauth_enabled = q.get('oauth_enabled') == 'on'
+    resource = str(q.get('oauth_resource', '')).strip()
+    if oauth_enabled:
+        from .oauth_ui import checked_resource, current_admin
+        if (importlib.util.find_spec('ospy.mcp_bridge') is None or not current_admin()
+                or missing_dependencies()):
+            raise ValueError('oauth_requires_secure_core_login')
+        resource = checked_resource(resource)
+        public_host = urlsplit(resource).netloc.lower()
+        if public_host not in hosts:
+            raise ValueError('oauth_host_not_allowed')
+    return dict(oauth_enabled=oauth_enabled, oauth_resource=resource,
+                enabled=q.get('enabled') == 'on', use_footer=q.get('use_footer') == 'on',
                 bind=bind, port=port,
                 maximum_seconds=seconds, allowed_hosts=','.join(hosts), allowed_origins=','.join(origins))
 
@@ -237,7 +270,7 @@ def start():
         try:
             _worker = Worker(runtime, lambda: build_app(store(), tools(),
                 plugin_options['allowed_hosts'].split(','),
-                [o for o in plugin_options['allowed_origins'].split(',') if o], VERSION, discover),
+                [o for o in plugin_options['allowed_origins'].split(',') if o], VERSION, discover, oauth=get_oauth_provider()),
                 plugin_options['bind'], plugin_options['port'], report)
         except Exception:
             report('error')
@@ -320,7 +353,8 @@ class settings_page(AdminPage):
 
     def render(self, message=''):
         return self.plugin_render.mcp_server(plugin_options, store().clients(reveal=True),
-            store().history(), public_state(), message, missing_dependencies(), VERSION)
+            store().history(), public_state(), message, missing_dependencies(), VERSION,
+            get_oauth_provider())
 
     def POST(self):
         q = web.input()
@@ -344,6 +378,15 @@ class settings_page(AdminPage):
             elif action in ('revoke', 'rotate', 'permissions', 'delete'):
                 store().update(q.get('client', ''), action,
                     [p for p in ('read', 'control', 'configure') if q.get(p) == 'on'])
+            elif action in ('oauth_revoke', 'oauth_delete_client'):
+                provider = get_oauth_provider()
+                from .oauth_ui import current_admin
+                if provider is None or not current_admin():
+                    raise ValueError('oauth_unavailable')
+                if action == 'oauth_revoke':
+                    provider.store.revoke(q.get('grant', ''))
+                else:
+                    provider.store.delete_client(q.get('client', ''))
             elif action == 'install':
                 install_dependencies()
             else:
@@ -384,3 +427,15 @@ class install_json(AdminPage):
 class help_page(AdminPage):
     def GET(self):
         return self.plugin_render.mcp_server_help()
+
+
+class consent_page(WebPage):
+    def GET(self):
+        from .oauth_ui import consent
+        import sys
+        return consent(self, sys.modules[__name__])
+
+    def POST(self):
+        from .oauth_ui import consent
+        import sys
+        return consent(self, sys.modules[__name__], post=True)

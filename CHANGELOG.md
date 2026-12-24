@@ -2,6 +2,9 @@
 
 December 24 2026
 ----------------
+(Martin Pihrt) - MCP Server v1.1.0<br/>
+Added optional administrator-consented OAuth for ChatGPT with PKCE S256, rotating refresh tokens, resource binding and revocation. Fixed Bearer tokens for Codex remain available. Added public discovery and existing-login integration, connection management, complete localized help and verified ChatGPT web setup instructions. All OAuth tests are maintained in the plugin repository.
+
 (Martin Pihrt) - MCP Server v1.0.4<br/>
 Added standard Back buttons at the top and bottom of the detailed help page, both linking directly to MCP settings. Moved the complete MCP plugin integration suite from the core repository into plugin-owned isolated test cases, covering supported old-core fail-closed behavior and current safety-aware control.
 

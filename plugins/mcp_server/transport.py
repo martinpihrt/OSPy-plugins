@@ -20,18 +20,22 @@ def quiet_protocol_logs():
             logger.disabled = True
 
 
-def build_app(store, tools, hosts, origins, version, discover=lambda: None):
+def build_app(store, tools, hosts, origins, version, discover=lambda: None, oauth=None):
     from mcp.server.lowlevel import Server
     from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
     from mcp.server.transport_security import TransportSecuritySettings
     from mcp.types import CallToolResult, TextContent, Tool, ToolAnnotations
     from starlette.applications import Starlette
     from starlette.responses import JSONResponse
-    from starlette.routing import Route
+    from starlette.routing import Route, Mount
 
     # SDK debug/error messages can contain raw JSON-RPC arguments, headers or
     # attacker-supplied tool names. Use our fixed-code audit and lifecycle log
     # instead of forwarding protocol payloads to OSPy's optional debug log.
+    if oauth is not None:
+        from .oauth_provider import CombinedAuthStore, build_oauth_app
+        store = CombinedAuthStore(store, oauth.store)
+        oauth_app = build_oauth_app(oauth, hosts, origins)
     quiet_protocol_logs()
 
     server = Server('OSPy MCP', version=version, instructions=(
@@ -101,11 +105,16 @@ def build_app(store, tools, hosts, origins, version, discover=lambda: None):
         async def __call__(self, scope, receive, send):
             await endpoint(scope, receive, send)
 
-    app = Starlette(routes=[Route('/mcp', Endpoint(), methods=['GET', 'POST', 'DELETE'])], lifespan=lifespan)
+    routes = [Route('/mcp', Endpoint(), methods=['GET', 'POST', 'DELETE'])]
+    if oauth is not None:
+        routes.append(Mount('/mcp/oauth', app=oauth_app))
+    app = Starlette(routes=routes, lifespan=lifespan)
 
     class Auth:
         async def __call__(self, scope, receive, send):
             if scope['type'] != 'http':
+                return await app(scope, receive, send)
+            if oauth is not None and scope.get('path', '').startswith('/mcp/oauth/'):
                 return await app(scope, receive, send)
             headers = scope.get('headers', [])
             auth = [v for k, v in headers if k.lower() == b'authorization']
@@ -122,7 +131,9 @@ def build_app(store, tools, hosts, origins, version, discover=lambda: None):
                     except Exception:
                         pass  # Authentication still fails closed if storage is unavailable.
                 response = JSONResponse({'error': 'unauthorized'}, status_code=401,
-                                        headers={'WWW-Authenticate': 'Bearer', 'Cache-Control': 'no-store'})
+                                        headers={'WWW-Authenticate': ('Bearer resource_metadata="' + oauth.issuer +
+                                            '/resource-metadata", scope="read"' if oauth is not None else 'Bearer'),
+                                            'Cache-Control': 'no-store'})
                 return await response(scope, receive, send)
             marker = client_id.set(client['id'])
             try:
