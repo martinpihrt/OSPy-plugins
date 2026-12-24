@@ -3,7 +3,7 @@
   "id": "mcp_server",
   "name": "MCP Server",
   "menu": "Package: MCP Server",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

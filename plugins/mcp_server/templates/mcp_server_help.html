@@ -20,6 +20,7 @@ $var page: plugins
     <p>$_('Installing into another Python environment does not supply dependencies to the service. Confirm Python 3.11.2 or newer and restart OSPy after installation. The page stays open during installation and displays the last 200 sanitized output lines, refreshed every second. Credentials in recognized formats and known OSPy tokens are redacted. Output is available only to administrators and remains in memory until OSPy restarts. A private temporary raw log is removed after installation. Review the displayed error for missing pip, environment permissions or externally managed Python. Installation is limited to five minutes and is cancelled when the plugin stops.')</p>
     <h4>$_('Listener configuration')</h4>
     <ul>
+        <li>$_('Show in footer'): $_('Show data from plugin in footer on home page.')</li>
         <li>$_('Enabled starts the MCP listener. Saving changed listener settings stops the old listener before replacement. An occupied port is reported as a server failure.')</li>
         <li>$_('Bind address must be a numeric local IPv4 or IPv6 address. 127.0.0.1 keeps access on this host; 0.0.0.0 listens on all IPv4 interfaces. The TCP port range is 1024 to 65535.')</li>
         <li>$_('Maximum manual irrigation duration defaults to 600 seconds and accepts 1 to 59999 seconds. It limits one station request, not an entire program or the total usage of a client.')</li>

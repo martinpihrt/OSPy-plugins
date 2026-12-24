@@ -15,7 +15,7 @@ from plugins import PluginOptions, get_runtime, plugin_url
 from ospy.helpers import verify_csrf
 from ospy.log import log
 from ospy.options import OPTIONS_FILE
-from ospy.webpages import ProtectedPage, showInFooter
+from ospy.webpages import ProtectedPage, showInFooter, clear_plugin_runtime_data
 
 from .security import Store
 from .dependencies import DependencyInstaller
@@ -23,10 +23,10 @@ from .dependencies import DependencyInstaller
 NAME = 'MCP Server'
 MENU = _('Package: MCP Server')
 LINK = 'settings_page'
-VERSION = '1.0.2'
+VERSION = '1.0.3'
 REQUIREMENTS = ('mcp>=1.30,<2', 'uvicorn>=0.35,<1', 'jsonschema>=4.23,<5')
 plugin_options = PluginOptions(NAME, {
-    'enabled': False, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
+    'enabled': False, 'use_footer': True, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
     'allowed_hosts': '127.0.0.1:8765,localhost:8765,[::1]:8765', 'allowed_origins': '',
 })
 runtime = get_runtime('mcp_server')
@@ -88,7 +88,8 @@ def normalize_settings(q):
                 parsed.path or parsed.query or parsed.fragment or '*' in origin):
             raise ValueError('invalid_origin')
         _ = parsed.port
-    return dict(enabled=q.get('enabled') == 'on', bind=bind, port=port,
+    return dict(enabled=q.get('enabled') == 'on', use_footer=q.get('use_footer') == 'on',
+                bind=bind, port=port,
                 maximum_seconds=seconds, allowed_hosts=','.join(hosts), allowed_origins=','.join(origins))
 
 
@@ -204,11 +205,20 @@ def state_text(state):
             'install_cancelled': _('Dependency installation was cancelled.')}.get(state, state)
 
 
+def update_footer():
+    with _lock:
+        if plugin_options['use_footer']:
+            showInFooter(_('MCP Server'), state_text(_state), button='mcp_server/settings')
+        else:
+            clear_plugin_runtime_data('mcp_server')
+
+
 def report(state):
     global _state
-    _state = state
+    with _lock:
+        _state = state
+        update_footer()
     text = state_text(state)
-    showInFooter(_('MCP Server'), text)
     if state in ('error', 'install_failed'):
         log.error(NAME, text)
 
@@ -217,6 +227,7 @@ def start():
     global _worker
     with _lock:
         if _worker is not None or not plugin_options['enabled']:
+            update_footer()
             return
         if missing_dependencies():
             report('missing_dependencies')
@@ -318,10 +329,16 @@ class settings_page(AdminPage):
             action = q.get('action', 'save')
             if action == 'save':
                 settings = normalize_settings(q)
-                stop()
+                restart = any(plugin_options[key] != value for key, value in settings.items()
+                              if key != 'use_footer')
+                if restart:
+                    stop()
                 for key, value in settings.items():
                     plugin_options[key] = value
-                start()
+                if restart:
+                    start()
+                else:
+                    update_footer()
             elif action == 'create':
                 store().create(q.get('name', ''), [p for p in ('read', 'control', 'configure') if q.get(p) == 'on'])
             elif action in ('revoke', 'rotate', 'permissions', 'delete'):

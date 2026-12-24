@@ -2,6 +2,9 @@
 
 December 24 2026
 ----------------
+(Martin Pihrt) - MCP Server v1.0.3<br/>
+Added the standard Show in footer switch and Home button linking to MCP settings. Footer visibility persists, updates immediately and stays hidden across subsequent status changes. Changing only this display setting preserves the listener. Existing installations keep the footer enabled by default. Reused existing translated UI strings and added core integration regression coverage.
+
 (Martin Pihrt) - Shelly Cloud Integration v1.0.9<br/>
 Corrected the HTTP response log message to translate its template before formatting the status code, making it extractable and usable by all language catalogs.
 

@@ -1,6 +1,6 @@
 # MCP Server for OSPy
 
-Plugin version: **1.0.2**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
+Plugin version: **1.0.3**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
 
 ## Requirements and installation
 
@@ -27,11 +27,14 @@ Blue bordered panels, status cards, responsive forms and keyboard-accessible swi
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Enabled | off | Start the separate MCP HTTP listener |
+| Show in footer | on | Display MCP status on Home with the standard button linking to MCP settings |
 | Bind address | `127.0.0.1` | Numeric IPv4/IPv6 address; `0.0.0.0` listens on all IPv4 interfaces |
 | TCP port | `8765` | Allowed range: 1024–65535 |
 | Maximum manual irrigation duration | 600 seconds | Maximum length of one station request, range 1–59999 seconds |
 | Allowed HTTP Host values | local addresses with port 8765 | Exact comma-separated Host values, including ports when present; no wildcards |
 | Allowed HTTPS browser origins | empty | Exact HTTPS origins; requests without Origin are allowed, other origins are rejected |
+
+Show in footer is stored through standard OSPy plugin settings. Turning it off immediately removes the MCP row from Home; later status updates keep it hidden. Turning it on restores the current status and the standard link button to `/plugins/mcp_server/settings`. Saving only this display option does not restart the MCP listener. Existing installations retain the displayed status by default.
 
 Saving listener settings stops the old listener before starting the replacement. Missing dependencies and occupied ports appear in plugin health and the footer. CORS is not generally enabled: the listener targets native MCP clients. An allowed Origin is a transport protection setting and does not by itself enable direct browser clients.
 

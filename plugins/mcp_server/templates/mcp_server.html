@@ -4,8 +4,8 @@ $var page: plugins
 $code:
     job = state.get('installation', {'message': _('No dependency installation has been started.'), 'active': False, 'output': []})
 
-<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.0.2">
-<script src="/plugins/mcp_server/static/mcp_server.js?v=1.0.2" defer></script>
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.0.3">
+<script src="/plugins/mcp_server/static/mcp_server.js?v=1.0.3" defer></script>
 <div id="mcpServer" data-status-url="$plugins.plugin_url('mcp_server.status_json')" data-ready-text="$_('Ready')" data-install-text="$_('Install dependencies')" data-installing-text="$_('Installing dependencies')" data-failed-text="$_('Live status could not be loaded. Check the connection or sign in again.')">
     <div class="title">$_('MCP Server')</div>
     <div class="mcpActions"><a class="button upload mcpHelp" href="$plugins.plugin_url('mcp_server.help_page')">$_('Help')</a><a class="button refresh" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Refresh')</a></div>
@@ -39,6 +39,7 @@ $code:
             <input type="hidden" name="action" value="save">
             <table class="mcpOptions"><tbody>
                 <tr><td>$_('Enabled'):</td><td><label class="mcpSwitch"><input type="checkbox" role="switch" name="enabled" aria-label="$_('Enabled')" $:('checked' if settings['enabled'] else '')><span aria-hidden="true"></span></label></td></tr>
+                <tr><td><label for="mcpUseFooter">$_('Show in footer'):</label></td><td><label class="mcpSwitch"><input id="mcpUseFooter" type="checkbox" role="switch" name="use_footer" aria-label="$_('Show in footer')" $:('checked' if settings['use_footer'] else '')><span aria-hidden="true"></span></label></td></tr>
                 <tr><td><label for="mcpBind">$_('Bind address'):</label></td><td><input id="mcpBind" type="text" name="bind" value="$settings['bind']" required></td></tr>
                 <tr><td><label for="mcpPort">$_('TCP port'):</label></td><td><input id="mcpPort" type="number" name="port" value="$settings['port']" min="1024" max="65535" required></td></tr>
                 <tr><td><label for="mcpDuration">$_('Maximum manual irrigation duration (seconds)'):</label></td><td><input id="mcpDuration" type="number" name="maximum_seconds" value="$settings['maximum_seconds']" min="1" max="59999" required></td></tr>
