@@ -6,10 +6,7 @@ import ipaddress
 import json
 import os
 import re
-import subprocess
-import sys
 import threading
-import time
 from urllib.parse import urlsplit
 
 import web
@@ -21,11 +18,12 @@ from ospy.options import OPTIONS_FILE
 from ospy.webpages import ProtectedPage, showInFooter
 
 from .security import Store
+from .dependencies import DependencyInstaller
 
 NAME = 'MCP Server'
 MENU = _('Package: MCP Server')
 LINK = 'settings_page'
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 REQUIREMENTS = ('mcp>=1.30,<2', 'uvicorn>=0.35,<1', 'jsonschema>=4.23,<5')
 plugin_options = PluginOptions(NAME, {
     'enabled': False, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
@@ -39,7 +37,6 @@ _tools = None
 _owners = {}
 _state = 'disabled'
 _installer = None
-_install_stop = threading.Event()
 
 
 def store():
@@ -151,7 +148,7 @@ def tools():
             from .registry import Tools
             from .core import Core
             candidate = Tools(owner_active)
-            Core(lambda: plugin_options['maximum_seconds']).register(candidate, sanitize)
+            Core(lambda: plugin_options['maximum_seconds'], VERSION).register(candidate, sanitize)
             _tools = candidate
         return _tools
 
@@ -198,14 +195,19 @@ def discover():
                     log.warning(NAME, _('MCP tool registration failed.'))
 
 
-def report(state):
-    global _state
-    _state = state
-    text = {'running': _('Running'), 'disabled': _('Disabled'),
+def state_text(state):
+    return {'running': _('Running'), 'disabled': _('Disabled'),
             'starting': _('Starting'), 'error': _('MCP server failed; check dependencies and listen address.'),
             'missing_dependencies': _('MCP dependencies are missing.'),
             'installing': _('Installing dependencies'), 'installed': _('Dependencies installed; restart OSPy.'),
-            'install_failed': _('Dependency installation failed. Use the documented virtual environment command.')}.get(state, state)
+            'install_failed': _('Dependency installation failed. Review the installation output.'),
+            'install_cancelled': _('Dependency installation was cancelled.')}.get(state, state)
+
+
+def report(state):
+    global _state
+    _state = state
+    text = state_text(state)
     showInFooter(_('MCP Server'), text)
     if state in ('error', 'install_failed'):
         log.error(NAME, text)
@@ -236,11 +238,8 @@ def stop():
     worker = _worker
     if worker is not None:
         worker.stop()
-    _install_stop.set()
-    if _installer is not None and _installer.is_alive():
-        _installer.join(10)
-        if _installer.is_alive():
-            raise RuntimeError('installer_still_running')
+    if _installer is not None:
+        _installer.stop()
     with _lock:
         _worker = None
         _tools = None
@@ -248,34 +247,39 @@ def stop():
     report('disabled')
 
 
+def installation_report(state):
+    report(state)
+    if state in ('installed', 'install_failed', 'install_cancelled'):
+        try:
+            store().audit('administrator', 'install',
+                {'installed': 'ok', 'install_failed': 'failed', 'install_cancelled': 'cancelled'}[state])
+        except Exception:
+            log.error(NAME, _('The dependency installation audit could not be saved.'))
+
+
 def install_dependencies():
     global _installer
     with _lock:
-        if _worker is not None or (_installer is not None and _installer.is_alive()):
+        if _worker is not None:
             raise ValueError('stop_server_before_install')
-        _install_stop.clear()
-        def install():
-            report('installing')
-            try:
-                process = subprocess.Popen([sys.executable, '-m', 'pip', 'install', *REQUIREMENTS],
-                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
-                deadline = time.monotonic() + 300
-                while process.poll() is None:
-                    if _install_stop.wait(.2) or time.monotonic() > deadline:
-                        process.terminate()
-                        try:
-                            process.wait(3)
-                        except subprocess.TimeoutExpired:
-                            process.kill()
-                            process.wait(3)
-                        report('install_failed')
-                        return
-                importlib.invalidate_caches()
-                report('installed' if process.returncode == 0 and not missing_dependencies() else 'install_failed')
-            except Exception:
-                report('install_failed')
-        _installer = runtime.start_thread(install, name='OSPy MCP dependency install')
+        if _installer is not None and _installer.is_alive():
+            raise ValueError('installation_busy')
+        store().audit('administrator', 'install', 'requested')
+        _installer = DependencyInstaller(runtime, REQUIREMENTS, missing_dependencies,
+                                        installation_report, redact=sanitize)
+        _installer.start()
+
+
+def public_state():
+    result = health()
+    result.update(message=state_text(result['details']['state']),
+        listener='{}:{}/mcp'.format(plugin_options['bind'], plugin_options['port']),
+        client_count=len(store().clients()), missing=missing_dependencies(),
+        listener_present=_worker is not None,
+        installation=_installer.snapshot() if _installer is not None else {
+            'phase': 'idle', 'active': False, 'output': [], 'started': 0, 'finished': 0,
+            'returncode': None, 'message': _('No dependency installation has been started.')})
+    return result
 
 
 def health():
@@ -284,7 +288,7 @@ def health():
     if _worker is not None and not _worker.thread.is_alive():
         state = 'error'
     return {'status': 'ok' if state in ('running', 'disabled', 'installed') else 'warning',
-            'summary': _('MCP Server') + ': ' + state,
+            'summary': _('MCP Server') + ': ' + state_text(state),
             'details': {'version': VERSION, 'ospy_version': version.ver_str, 'state': state,
                         'missing_dependencies': ', '.join(missing_dependencies())}}
 
@@ -305,7 +309,7 @@ class settings_page(AdminPage):
 
     def render(self, message=''):
         return self.plugin_render.mcp_server(plugin_options, store().clients(reveal=True),
-            store().history(), health(), message, missing_dependencies(), VERSION)
+            store().history(), public_state(), message, missing_dependencies(), VERSION)
 
     def POST(self):
         q = web.input()
@@ -327,10 +331,37 @@ class settings_page(AdminPage):
                 install_dependencies()
             else:
                 raise ValueError('invalid_action')
-            store().audit('administrator', 'client_' + action if action in ('create', 'revoke', 'rotate', 'permissions', 'delete') else action, 'ok')
+            if action != 'install':
+                store().audit('administrator', 'client_' + action if action in ('create', 'revoke', 'rotate', 'permissions', 'delete') else action, 'ok')
         except Exception:
             return self.render(_('The action failed. Check the supplied values and server status.'))
-        raise web.seeother(plugin_url(settings_page))
+        raise web.seeother(plugin_url(settings_page), True)
+
+
+class status_json(AdminPage):
+    def GET(self):
+        web.header('Content-Type', 'application/json; charset=utf-8')
+        return json.dumps(public_state(), ensure_ascii=False, allow_nan=False)
+
+
+class install_json(AdminPage):
+    def POST(self):
+        q = web.input()
+        verify_csrf(q)
+        web.header('Content-Type', 'application/json; charset=utf-8')
+        try:
+            install_dependencies()
+        except ValueError as error:
+            web.ctx.status = '409 Conflict'
+            message = (_('A dependency installation is already running.')
+                       if str(error) == 'installation_busy' else
+                       _('Stop the MCP listener before installing dependencies.'))
+            return json.dumps({'error': message}, ensure_ascii=False)
+        except Exception:
+            web.ctx.status = '500 Internal Server Error'
+            return json.dumps({'error': _('Could not start dependency installation. Check the service Python environment and audit storage.')}, ensure_ascii=False)
+        web.ctx.status = '202 Accepted'
+        return json.dumps(public_state(), ensure_ascii=False, allow_nan=False)
 
 
 class help_page(AdminPage):

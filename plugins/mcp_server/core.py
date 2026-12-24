@@ -19,7 +19,7 @@ SETTINGS = {
 
 
 class Core:
-    def __init__(self, maximum_seconds):
+    def __init__(self, maximum_seconds, plugin_version):
         from api.v1 import api
         from ospy.options import options
         from ospy.stations import stations
@@ -29,6 +29,7 @@ class Core:
         self.api, self.options, self.stations = api, options, stations
         self.programs, self.run_once, self.log = programs, run_once, log
         self.maximum_seconds = maximum_seconds
+        self.plugin_version = plugin_version
 
     def station(self, station):
         if station >= self.stations.count():
@@ -140,7 +141,7 @@ class Core:
 
     def system(self):
         from ospy import version
-        return {'ospy': version.ver_str, 'plugin': '1.0.0', 'python': platform.python_version(),
+        return {'ospy': version.ver_str, 'plugin': self.plugin_version, 'python': platform.python_version(),
                 'platform': platform.system(), 'machine': platform.machine(),
                 'safe_run_once': 'respect_safety' in inspect.signature(self.run_once.set).parameters}
 

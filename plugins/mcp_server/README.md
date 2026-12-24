@@ -1,6 +1,6 @@
 # MCP Server for OSPy
 
-Plugin version: **1.0.0**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
+Plugin version: **1.0.1**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
 
 ## Requirements and installation
 
@@ -8,7 +8,7 @@ Plugin version: **1.0.0**. This standard OSPy plugin provides selected Model Con
 - OSPy 3.0.376 or newer for the baseline APIs. Station control also requires the companion core support for `run_once.set(..., respect_safety=True)`, `run_once.cancel(station)` and propagation of the interval's `manual` flag into the scheduler. The matching core update also provides verified MCP credential backup and restore. Install both before relying on remote control or credential restoration. Check `safe_run_once` using `ospy__system`; the baseline version number alone does not establish that the feature is present. Without it, station starts fail with `core_upgrade_required` while read tools remain available.
 - Dependencies: `mcp>=1.30,<2`, `uvicorn>=0.35,<1`, `jsonschema>=4.23,<5`. SDK 2.x requires a separate migration.
 
-Activate the plugin in OSPy's plugin manager and open its settings. Missing or unsupported dependencies are listed with an installation button. Installation requires an administrator session and CSRF verification. A registered background worker executes a fixed `sys.executable -m pip install` command with the declared requirements. AI clients cannot provide command arguments. Restart OSPy after installation. Installer output is not published because package-manager configuration may contain credentials.
+Activate the plugin in OSPy's plugin manager and open its settings. Missing or unsupported dependencies are listed with an installation button. Installation requires an administrator session and CSRF verification. A registered background worker executes a fixed `sys.executable -m pip install` command with the declared requirements. AI clients cannot provide command arguments. The page stays open and polls installation progress every second. The output panel retains the last 200 sanitized lines; known OSPy credentials, URL credentials, Bearer headers and common secret assignments are redacted. Treat remaining package-manager output as administrative diagnostic data. Output is held in memory for the current process, with a private temporary raw log removed when installation finishes. The process stops after five minutes or excessive output, and plugin shutdown cancels it. Failures report missing pip, service-environment permissions or externally managed Python when detected. Restart OSPy after successful installation.
 
 On Raspberry Pi OS with an externally managed system Python, use the virtual environment that runs the OSPy service. The plugin does not use sudo, override system package protection or install packages automatically at startup. Example manual installation:
 
@@ -17,6 +17,10 @@ On Raspberry Pi OS with an externally managed system Python, use the virtual env
 ```
 
 Adjust the paths to the actual installation. Confirm that the service uses Python 3.11.2 or newer; installing packages into another environment will not supply dependencies to that service.
+
+## Administrator page
+
+Blue bordered panels, status cards, responsive forms and keyboard-accessible switches follow the Linux System Updater layout. Versions appear in the standard OSPy package header; the page does not repeat the plugin/OSPy version line. Creating clients, changing permissions, rotating/revoking/deleting tokens and saving settings all return to this page. Dependency installation uses an administrator/CSRF-protected background request and live output, with a regular POST fallback when JavaScript is unavailable. The refresh button reloads the current status.
 
 ## Settings
 
@@ -168,7 +172,7 @@ From the plugin repository:
 
 ```sh
 python -m pip install -r plugins/mcp_server/requirements.txt
-python -m unittest tests.test_mcp_server -v
+python -m unittest tests.test_mcp_server tests.test_mcp_dependencies -v
 python tools/generate_plugin_table.py --check
 python -m unittest discover -s tests -v
 ```
@@ -176,3 +180,5 @@ python -m unittest discover -s tests -v
 From the core repository, set `OSPY_PLUGIN_ROOTS` to the official plugin source directory, install the same requirements and run `python -m unittest tests.test_mcp_runonce tests.test_mcp_plugin tests.test_scheduler tests.test_api_v1 -v`, followed by the complete core suite. Automated control/installation tests use isolated data and mocks, never physical irrigation or system package updates.
 
 The initial local Python 3.13 verification on Windows passed 519 core tests with two POSIX-shell checks skipped, and all 244 plugin tests. Actual HTTP/SDK tests cover authentication, discovery, permissions/revocation, validation, port recovery and stop operations. Core integration tests cover lifecycle, templates/escaping, administrator/CSRF checks, adapters, persistence and Run-Once safety. Codex CLI 0.180.0-alpha.5.1 accepted the documented TOML in an isolated profile. Target-user Codex calls, Raspberry Pi, physical outputs and production HTTPS/VPN/Cloudflare/Nginx acceptance require the deployment checks above.
+
+The 1.0.1 local Python 3.13 verification passed 523 core tests (two expected POSIX-shell skips) and 252 plugin tests. New coverage checks mounted plugin redirects for every client action, settings and the no-JavaScript installer fallback; the background endpoint and CSRF; sanitized live status; captured output, failure reporting, retention, output limits, timeout and cancellation. An isolated browser preview using the real OSPy base template confirmed the blue panels and switches, no repeated version line, installation progress and failure details without navigation, and client creation returning to the MCP page. The preview used a simulated installer and did not update Raspberry Pi packages.

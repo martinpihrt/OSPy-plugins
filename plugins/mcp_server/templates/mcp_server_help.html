@@ -3,6 +3,7 @@ $var title: $_('MCP Server - help')
 $var page: plugins
 <div class="helpPage">
     <h3>$_('MCP Server')</h3>
+    <p>$_('The administrator page follows the Linux System Updater layout: blue bordered panels, status cards and accessible switches. The standard package header displays the plugin version. Client creation, token actions and saved settings return to this page. Dependency installation keeps the page open and displays live output below its button.')</p>
     <h4>$_('Purpose and requirements')</h4>
     <p>$_('Connect Codex and compatible native AI clients to OSPy using authenticated Streamable HTTP / JSON-RPC at /mcp. The listener runs on a separate registered thread and asyncio event loop, independently of the OSPy web server. Defaults: disabled, loopback address 127.0.0.1, port 8765, and read-only permissions for new clients.')</p>
     <p>$_('Python 3.11.2 or newer is required. The baseline OSPy version is 3.0.376, but station control additionally requires the companion safety-aware Run-Once core update. Use ospy__system to check OSPy, plugin and Python versions and safe_run_once. The version number alone does not confirm that the required core update is installed.')</p>
@@ -16,7 +17,7 @@ $var page: plugins
     </ol>
     <p>$_('Example manual installation into an OSPy service virtual environment; adjust the paths to the actual installation:')</p>
     <pre>/opt/OSPy/.venv/bin/python -m pip install -r /opt/OSPy/plugins/mcp_server/requirements.txt</pre>
-    <p>$_('Installing into another Python environment does not supply dependencies to the service. Confirm Python 3.11.2 or newer and restart OSPy after installation. Installer output is not published because package-manager configuration may contain credentials.')</p>
+    <p>$_('Installing into another Python environment does not supply dependencies to the service. Confirm Python 3.11.2 or newer and restart OSPy after installation. The page stays open during installation and displays the last 200 sanitized output lines, refreshed every second. Credentials in recognized formats and known OSPy tokens are redacted. Output is available only to administrators and remains in memory until OSPy restarts. A private temporary raw log is removed after installation. Review the displayed error for missing pip, environment permissions or externally managed Python. Installation is limited to five minutes and is cancelled when the plugin stops.')</p>
     <h4>$_('Listener configuration')</h4>
     <ul>
         <li>$_('Enabled starts the MCP listener. Saving changed listener settings stops the old listener before replacement. An occupied port is reported as a server failure.')</li>
