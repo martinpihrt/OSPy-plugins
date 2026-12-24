@@ -1,0 +1,84 @@
+$def with(settings, clients, audit, state, message, missing, version)
+$var title: $_('MCP Server')
+$var page: plugins
+
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.0.0">
+<script src="/plugins/mcp_server/static/mcp_server.js?v=1.0.0" defer></script>
+<div id="mcpServer">
+    <h3>$_('MCP Server')</h3>
+    <p>$_('Plugin version'): $version · OSPy: $state['details']['ospy_version'] · $state['summary']</p>
+    <p><a class="button" href="$plugins.plugin_url('mcp_server.help_page')">$_('Help')</a> <a class="button" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Refresh')</a></p>
+    $if message:
+        <p role="alert" class="mcpWarning">$message</p>
+    $if missing:
+        <section class="mcpCard">
+            <h4>$_('Missing dependencies')</h4>
+            <p>$(', '.join(missing))</p>
+            <p>$_('Install into the Python environment running OSPy. Stop the MCP server first. Installation runs in the background. Restart OSPy after installation. Externally managed Python requires a virtual environment; the plugin never overrides system package protection.')</p>
+            <form method="post">
+                $:csrf_input()
+                <button class="button" name="action" value="install">$_('Install dependencies')</button>
+            </form>
+        </section>
+    <section class="mcpCard">
+        <h4>$_('Server configuration')</h4>
+        <p>$_('Use a VPN or an HTTPS reverse proxy for remote access. The MCP listener itself uses HTTP. Never expose its port directly to the Internet.')</p>
+        <form method="post">
+            $:csrf_input()
+            <input type="hidden" name="action" value="save">
+            <label class="mcpRow">$_('Enabled')
+                <input type="checkbox" name="enabled" $:('checked' if settings['enabled'] else '')>
+            </label>
+            <label class="mcpRow">$_('Bind address') <input name="bind" value="$settings['bind']" required></label>
+            <label class="mcpRow">$_('TCP port') <input type="number" name="port" value="$settings['port']" min="1024" max="65535" required></label>
+            <label class="mcpRow">$_('Maximum manual irrigation duration (seconds)') <input type="number" name="maximum_seconds" value="$settings['maximum_seconds']" min="1" max="59999" required></label>
+            <label class="mcpRow">$_('Allowed HTTP Host values (comma separated)') <input name="allowed_hosts" value="$settings['allowed_hosts']" required></label>
+            <label class="mcpRow">$_('Allowed HTTPS browser origins (comma separated)') <input name="allowed_origins" value="$settings['allowed_origins']"></label>
+            <button class="button submit" type="submit">$_('Save')</button>
+        </form>
+    </section>
+    <section class="mcpCard">
+        <h4>$_('Clients and tokens')</h4>
+        <p>$_('Permissions are independent. New clients default to read only. Tokens can be displayed and copied by administrators; protect local storage and backups. Revocation applies to subsequent calls.')</p>
+        <form method="post" class="mcpRow">
+            $:csrf_input()
+            <input type="hidden" name="action" value="create">
+            <input name="name" maxlength="80" placeholder="$_('Client name')" required>
+            <label><input type="checkbox" name="read" checked> $_('Read')</label>
+            <label><input type="checkbox" name="control"> $_('Control')</label>
+            <label><input type="checkbox" name="configure"> $_('Configure')</label>
+            <button class="button">$_('Create client')</button>
+        </form>
+        $for client in clients:
+            <div class="mcpClient">
+                <h5>$client['name'] · $:(_('Enabled') if client['enabled'] else _('Revoked'))</h5>
+                <div class="mcpRow">
+                    <input class="mcpToken" type="password" value="$client['token']" readonly autocomplete="off" aria-label="$_('Client token')">
+                    <button class="button mcpReveal" type="button">$_('Show / hide token')</button>
+                    <button class="button mcpCopy" type="button">$_('Copy token')</button>
+                </div>
+                <form method="post">
+                    $:csrf_input()
+                    <input type="hidden" name="client" value="$client['id']">
+                    <label><input type="checkbox" name="read" $:('checked' if 'read' in client['permissions'] else '')> $_('Read')</label>
+                    <label><input type="checkbox" name="control" $:('checked' if 'control' in client['permissions'] else '')> $_('Control')</label>
+                    <label><input type="checkbox" name="configure" $:('checked' if 'configure' in client['permissions'] else '')> $_('Configure')</label>
+                    <button class="button" name="action" value="permissions">$_('Save permissions')</button>
+                    <button class="button" name="action" value="rotate">$_('Rotate token')</button>
+                    <button class="button" name="action" value="revoke">$_('Revoke')</button>
+                    <button class="button" name="action" value="delete">$_('Delete')</button>
+                </form>
+            </div>
+    </section>
+    <section class="mcpCard">
+        <h4>$_('Audit log')</h4>
+        <p>$_('The last 2000 records are retained. The page shows the most recent 100 records. Parameters, response bodies and tokens are never recorded.')</p>
+        <div class="mcpScroll"><table class="optionList">
+            <thead><tr><th>$_('Time')</th><th>$_('Client')</th><th>$_('Tool')</th><th>$_('Result')</th></tr></thead>
+            <tbody>
+            $for row in audit:
+                <tr><td>$datetime.datetime.fromtimestamp(row['time']).strftime('%Y-%m-%d %H:%M:%S')</td><td>$row['client']</td><td>$row['tool']</td><td>$row['outcome']</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+</div>

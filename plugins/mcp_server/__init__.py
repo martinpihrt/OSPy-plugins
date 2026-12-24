@@ -1,0 +1,338 @@
+# -*- coding: utf-8 -*-
+"""OSPy MCP Server: local plugin lifecycle, administrator UI and discovery."""
+import importlib
+import importlib.metadata
+import ipaddress
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from urllib.parse import urlsplit
+
+import web
+import plugins
+from plugins import PluginOptions, get_runtime, plugin_url
+from ospy.helpers import verify_csrf
+from ospy.log import log
+from ospy.options import OPTIONS_FILE
+from ospy.webpages import ProtectedPage, showInFooter
+
+from .security import Store
+
+NAME = 'MCP Server'
+MENU = _('Package: MCP Server')
+LINK = 'settings_page'
+VERSION = '1.0.0'
+REQUIREMENTS = ('mcp>=1.30,<2', 'uvicorn>=0.35,<1', 'jsonschema>=4.23,<5')
+plugin_options = PluginOptions(NAME, {
+    'enabled': False, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
+    'allowed_hosts': '127.0.0.1:8765,localhost:8765,[::1]:8765', 'allowed_origins': '',
+})
+runtime = get_runtime('mcp_server')
+_lock = threading.RLock()
+_worker = None
+_store = None
+_tools = None
+_owners = {}
+_state = 'disabled'
+_installer = None
+_install_stop = threading.Event()
+
+
+def store():
+    global _store
+    with _lock:
+        if _store is None:
+            data_root = os.path.dirname(os.path.dirname(os.path.abspath(OPTIONS_FILE)))
+            _store = Store(os.path.join(data_root, 'mcp', 'mcp.sqlite3'))
+        return _store
+
+
+def missing_dependencies():
+    result = []
+    for package, minimum, maximum in (('mcp', (1, 30), (2,)),
+                                      ('uvicorn', (0, 35), (1,)),
+                                      ('jsonschema', (4, 23), (5,))):
+        try:
+            version = tuple(int(p) for p in importlib.metadata.version(package).split('.')[:2])
+            if not minimum <= version < maximum:
+                result.append(package)
+        except (importlib.metadata.PackageNotFoundError, ValueError):
+            result.append(package)
+    return result
+
+
+def normalize_settings(q):
+    bind = str(q.get('bind', '127.0.0.1')).strip()
+    try:
+        ipaddress.ip_address(bind)
+        port = int(q.get('port', 8765))
+        seconds = int(q.get('maximum_seconds', 600))
+    except ValueError:
+        raise ValueError('invalid_network_settings') from None
+    if not 1024 <= port <= 65535 or not 1 <= seconds <= 59999:
+        raise ValueError('invalid_limits')
+    hosts = [v.strip().lower() for v in str(q.get('allowed_hosts', '')).split(',') if v.strip()]
+    origins = [v.strip() for v in str(q.get('allowed_origins', '')).split(',') if v.strip()]
+    if not hosts or len(hosts) > 20 or len(origins) > 20:
+        raise ValueError('invalid_allowlist')
+    for host in hosts:
+        parsed = urlsplit('//' + host)
+        if (not parsed.hostname or parsed.username or parsed.password or parsed.path or parsed.query or
+                parsed.fragment or '*' in host or any(c.isspace() for c in host)):
+            raise ValueError('invalid_host')
+        _ = parsed.port
+    for origin in origins:
+        parsed = urlsplit(origin)
+        if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or
+                parsed.path or parsed.query or parsed.fragment or '*' in origin):
+            raise ValueError('invalid_origin')
+        _ = parsed.port
+    return dict(enabled=q.get('enabled') == 'on', bind=bind, port=port,
+                maximum_seconds=seconds, allowed_hosts=','.join(hosts), allowed_origins=','.join(origins))
+
+
+_secret_key = re.compile(r'password|passwd|secret|token|credential|authorization|api.?key|private.?key|cookie', re.I)
+
+
+def sanitize(value):
+    # Explicit serializers are the first protection; additionally redact known
+    # credentials and credential-like assignments in free-text diagnostics.
+    from ospy.options import options
+    secrets = [c['token'] for c in store().clients(reveal=True)]
+    def collect(item):
+        if isinstance(item, dict):
+            for key, child in list(item.items()):
+                if _secret_key.search(str(key)) and isinstance(child, str) and len(child) >= 4:
+                    secrets.append(child)
+                elif isinstance(child, (dict, list)):
+                    collect(child)
+        elif isinstance(item, list):
+            for child in item:
+                collect(child)
+    collect(getattr(options, '_values', {}))
+    def clean(item, depth=0):
+        if depth > 20:
+            return '[truncated]'
+        if isinstance(item, dict):
+            return {str(k): '[redacted]' if _secret_key.search(str(k)) else clean(v, depth+1)
+                    for k, v in list(item.items())[:2000]}
+        if isinstance(item, (list, tuple)):
+            return [clean(v, depth+1) for v in item[:2000]]
+        if isinstance(item, str):
+            for secret in secrets:
+                item = item.replace(secret, '[redacted]')
+            item = re.sub(r'(?i)bearer\s+\S+', 'Bearer [redacted]', item)
+            item = re.sub(r'(?i)(password|passwd|token|secret|api[_-]?key)(\s*[:=]\s*)[^\s,;]+',
+                          r'\1\2[redacted]', item)
+            return item[:16000]
+        if item is None or isinstance(item, (int, float, bool)):
+            return item
+        return clean(str(item), depth+1)
+    return clean(value)
+
+
+def owner_active(owner):
+    if owner == 'ospy':
+        return True
+    try:
+        return owner in plugins.running() and _owners.get(owner) is plugins.get(owner)
+    except Exception:
+        return False
+
+
+def tools():
+    global _tools
+    with _lock:
+        if _tools is None:
+            from .registry import Tools
+            from .core import Core
+            candidate = Tools(owner_active)
+            Core(lambda: plugin_options['maximum_seconds']).register(candidate, sanitize)
+            _tools = candidate
+        return _tools
+
+
+def register_tool(owner, name, description, handler, schema, permission='read'):
+    """Trusted installed Python plugins only. This is not a remote MCP tool."""
+    import inspect
+    if not callable(handler) or inspect.iscoroutinefunction(handler):
+        raise ValueError('handlers_must_be_synchronous')
+    if owner == 'ospy' or owner not in plugins.running():
+        raise ValueError('owner_must_be_running_plugin')
+    with _lock:
+        _owners[owner] = plugins.get(owner)
+        return tools().register(owner, name, description,
+            lambda **kwargs: sanitize(handler(**kwargs)), schema, permission)
+
+
+def unregister_tools(owner):
+    with _lock:
+        if _tools is not None:
+            _tools.unregister(owner)
+        _owners.pop(owner, None)
+
+
+def discover():
+    with _lock:
+        for owner in list(_owners):
+            if not owner_active(owner):
+                unregister_tools(owner)
+        for owner in plugins.running():
+            if owner == 'mcp_server' or owner in _owners:
+                continue
+            module = plugins.get(owner)
+            hook = getattr(module, 'mcp_register', None)
+            if callable(hook):
+                _owners[owner] = module
+                try:
+                    def register(name, description, handler, schema, permission='read', _owner=owner):
+                        return register_tool(_owner, name, description, handler, schema, permission)
+                    hook(register)
+                except Exception:
+                    unregister_tools(owner)
+                    # Do not log plugin exception strings or arguments.
+                    log.warning(NAME, _('MCP tool registration failed.'))
+
+
+def report(state):
+    global _state
+    _state = state
+    text = {'running': _('Running'), 'disabled': _('Disabled'),
+            'starting': _('Starting'), 'error': _('MCP server failed; check dependencies and listen address.'),
+            'missing_dependencies': _('MCP dependencies are missing.'),
+            'installing': _('Installing dependencies'), 'installed': _('Dependencies installed; restart OSPy.'),
+            'install_failed': _('Dependency installation failed. Use the documented virtual environment command.')}.get(state, state)
+    showInFooter(_('MCP Server'), text)
+    if state in ('error', 'install_failed'):
+        log.error(NAME, text)
+
+
+def start():
+    global _worker
+    with _lock:
+        if _worker is not None or not plugin_options['enabled']:
+            return
+        if missing_dependencies():
+            report('missing_dependencies')
+            return
+        from .transport import Worker, build_app
+        report('starting')
+        try:
+            _worker = Worker(runtime, lambda: build_app(store(), tools(),
+                plugin_options['allowed_hosts'].split(','),
+                [o for o in plugin_options['allowed_origins'].split(',') if o], VERSION, discover),
+                plugin_options['bind'], plugin_options['port'], report)
+        except Exception:
+            report('error')
+
+
+def stop():
+    global _worker, _tools
+    # Join without the registration lock: a finishing request may need it.
+    worker = _worker
+    if worker is not None:
+        worker.stop()
+    _install_stop.set()
+    if _installer is not None and _installer.is_alive():
+        _installer.join(10)
+        if _installer.is_alive():
+            raise RuntimeError('installer_still_running')
+    with _lock:
+        _worker = None
+        _tools = None
+        _owners.clear()
+    report('disabled')
+
+
+def install_dependencies():
+    global _installer
+    with _lock:
+        if _worker is not None or (_installer is not None and _installer.is_alive()):
+            raise ValueError('stop_server_before_install')
+        _install_stop.clear()
+        def install():
+            report('installing')
+            try:
+                process = subprocess.Popen([sys.executable, '-m', 'pip', 'install', *REQUIREMENTS],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+                deadline = time.monotonic() + 300
+                while process.poll() is None:
+                    if _install_stop.wait(.2) or time.monotonic() > deadline:
+                        process.terminate()
+                        try:
+                            process.wait(3)
+                        except subprocess.TimeoutExpired:
+                            process.kill()
+                            process.wait(3)
+                        report('install_failed')
+                        return
+                importlib.invalidate_caches()
+                report('installed' if process.returncode == 0 and not missing_dependencies() else 'install_failed')
+            except Exception:
+                report('install_failed')
+        _installer = runtime.start_thread(install, name='OSPy MCP dependency install')
+
+
+def health():
+    from ospy import version
+    state = _state
+    if _worker is not None and not _worker.thread.is_alive():
+        state = 'error'
+    return {'status': 'ok' if state in ('running', 'disabled', 'installed') else 'warning',
+            'summary': _('MCP Server') + ': ' + state,
+            'details': {'version': VERSION, 'ospy_version': version.ver_str, 'state': state,
+                        'missing_dependencies': ', '.join(missing_dependencies())}}
+
+
+class AdminPage(ProtectedPage):
+    def __init__(self):
+        super().__init__()
+        from ospy import server
+        if server.session.get('category') != 'admin':
+            raise web.forbidden()
+        web.header('Cache-Control', 'no-store')
+        web.header('Referrer-Policy', 'no-referrer')
+
+
+class settings_page(AdminPage):
+    def GET(self):
+        return self.render()
+
+    def render(self, message=''):
+        return self.plugin_render.mcp_server(plugin_options, store().clients(reveal=True),
+            store().history(), health(), message, missing_dependencies(), VERSION)
+
+    def POST(self):
+        q = web.input()
+        verify_csrf(q)
+        try:
+            action = q.get('action', 'save')
+            if action == 'save':
+                settings = normalize_settings(q)
+                stop()
+                for key, value in settings.items():
+                    plugin_options[key] = value
+                start()
+            elif action == 'create':
+                store().create(q.get('name', ''), [p for p in ('read', 'control', 'configure') if q.get(p) == 'on'])
+            elif action in ('revoke', 'rotate', 'permissions', 'delete'):
+                store().update(q.get('client', ''), action,
+                    [p for p in ('read', 'control', 'configure') if q.get(p) == 'on'])
+            elif action == 'install':
+                install_dependencies()
+            else:
+                raise ValueError('invalid_action')
+            store().audit('administrator', 'client_' + action if action in ('create', 'revoke', 'rotate', 'permissions', 'delete') else action, 'ok')
+        except Exception:
+            return self.render(_('The action failed. Check the supplied values and server status.'))
+        raise web.seeother(plugin_url(settings_page))
+
+
+class help_page(AdminPage):
+    def GET(self):
+        return self.plugin_render.mcp_server_help()

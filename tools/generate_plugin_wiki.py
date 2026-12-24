@@ -65,6 +65,7 @@ CATEGORIES = OrderedDict(
             "Automation and integrations",
             (
                 "automation_rules",
+                "mcp_server",
                 "mqtt",
                 "mqtt_home_assistant",
                 "remote_ftp_control",

@@ -1,0 +1,10 @@
+#mcpServer { max-width: 1100px; }
+#mcpServer .mcpCard { padding: 1em; margin: 1em 0; border: 1px solid #8886; border-radius: 6px; }
+#mcpServer .mcpRow { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: .7em 0; }
+#mcpServer label.mcpRow { justify-content: space-between; }
+#mcpServer label.mcpRow input:not([type=checkbox]) { flex: 0 1 32em; max-width: 100%; }
+#mcpServer .mcpToken { flex: 1 1 22em; min-width: 8em; font-family: monospace; }
+#mcpServer .mcpClient { border-top: 1px solid #8886; margin-top: 1em; padding-top: .5em; }
+#mcpServer .mcpWarning { padding: 1em; border: 2px solid #bc6a00; }
+#mcpServer .mcpScroll { overflow-x: auto; }
+#mcpServer td { padding: .35em .6em; }

@@ -1,5 +1,10 @@
 # OSPy-plugins Changelog
 
+December 24 2026
+----------------
+(Martin Pihrt) - MCP Server v1.0.0<br/>
+Added an opt-in standard plugin providing authenticated Streamable HTTP MCP at /mcp on a separate asyncio worker. Includes independent client permissions and token administration, bounded safety-aware Run-Once requests, validated program/settings edits, native diagnostics and local backups, explicit plugin registration, a parameter-free bounded audit, administrator/CSRF-protected settings and dependency installation, documentation and protocol/integration regression tests. Station starts require the accompanying safety-aware Run-Once core change. Requires Python 3.11.2 or newer. MCP credentials and audit use the OSPy data directory and participate in consistent system backup/restore. Added English documentation and detailed in-application installation, configuration and deployment guidance.
+
 November 22 2026
 ----------------
 (Martin Pihrt) - Thermostat v1.1.5<br/>
