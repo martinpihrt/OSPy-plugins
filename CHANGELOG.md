@@ -2,6 +2,9 @@
 
 December 24 2026
 ----------------
+- MCP Server v1.1.3, Air Temperature and Humidity Monitor v1.0.8, Wind Speed Monitor v1.2.4<br/>
+Serialize native sensor objects with the mobile API serializer. Register read-only air temperature/humidity and wind tools with cached values, units, source timestamps and validity. Track DHT freshness independently and publish accepted wind measurements coherently; stale or unavailable samples never become current zeros. Added real MCP HTTP and isolated native-sensor regression tests without hardware access.
+
 - MCP Server v1.1.2<br/>
 Added per-OAuth-connection permission editing with explicit reauthorization. Changed selections revoke old tokens, retain the registered client, require fresh administrator consent, and keep the new permissions within the client request and administrator selection. Advertised all supported scopes while keeping the default consent read-only. Added OAuth, UI and protocol regression tests.
 

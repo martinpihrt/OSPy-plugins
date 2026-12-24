@@ -105,6 +105,11 @@ class Core:
         self.options.save(p, p.index)
         return self.api._program_data(p)
 
+    def sensors(self):
+        # _sensor_snapshot only obtains the finite collection. Convert each
+        # native object just like the mobile API before passing it to sanitize.
+        return [self.api._sensor_data(sensor) for sensor in self.api._sensor_snapshot()]
+
     def settings(self):
         return {key: getattr(self.options, key) for key in SETTINGS}
 
@@ -178,7 +183,7 @@ class Core:
             lambda: [self.api._program_data(p) for p in self.programs.get()])
         add('schedule', 'Read a bounded predicted schedule, including blocked requests.', self.schedule,
             {'hours': {'type': 'integer', 'minimum': 1, 'maximum': 48}, 'limit': LIMIT})
-        add('sensors', 'Read sensor values using the OSPy sensor serializer.', self.api._sensor_snapshot)
+        add('sensors', 'Read sensor values using the OSPy sensor serializer.', self.sensors)
         add('settings', 'Read supported non-secret OSPy settings.', self.settings)
         add('plugins', 'Read installed plugin versions and running state.', self.plugins)
         add('plugin_snapshot', 'Read health and optional provider data of a running plugin.', self.plugin_snapshot,

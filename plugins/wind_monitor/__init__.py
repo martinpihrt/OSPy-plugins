@@ -614,6 +614,8 @@ class WindSender(Thread):
                                 if wind_options['enable_log'] or wind_options['en_sql_log']: 
                                     update_log()
 
+                        # Publish a coherent copy only after an accepted sample.
+                        record_mcp_sample(source, self.status, measurement)
                         log.info(NAME, datetime_string())
                         if wind_options['use_kmh']:
                             measurement_text = _('Speed') + ': ' + '%.1f' % round(self.status['meter']*3.6, 2) + ' ' + _('km/h')
@@ -1627,6 +1629,31 @@ class wind_json(ProtectedPage):
             data['maximum'] = '-'
             data['status'] = _('Wind monitor data is unavailable.')
         return json.dumps(data)
+
+
+def record_mcp_sample(source, status, measurement):
+    with health_lock:
+        health_state['mcp_sample'] = {
+            'source': source, 'last_reading': health_state['last_reading'],
+            'speed_mps': status['meter'], 'maximum_mps': status['max_meter'],
+            'maximum_at': status['log_date_maxspeed'], 'trend': status['trend'],
+            'measurement_seconds': status['last_elapsed'],
+            'raw_pulses': status['last_raw_pulses'], 'wind_force': measurement.get('wind_force'),
+        }
+
+
+def mcp_status():
+    """Read accepted cached measurements without bus, serial or history access."""
+    from .mcp import snapshot
+    with health_lock:
+        state = dict(health_state)
+    worker = wind_sender
+    return snapshot(wind_options, worker is not None and worker.is_alive(), state, time_.time())
+
+
+def mcp_register(register):
+    register(name='status', description='Read cached accepted wind speed in m/s and km/h, maximum, source, timestamp and validity; no hardware polling.',
+             handler=mcp_status, schema={'type': 'object', 'properties': {}, 'additionalProperties': False}, permission='read')
 
 
 def health():

@@ -3,7 +3,7 @@ $def with()
 $var title: $_(u'Wind Speed Monitor settings - help')
 $var page: plugins
 
-<link href="/plugins/wind_monitor/static/wind_monitor.css?v=1.2.3" rel="stylesheet" type="text/css">
+<link href="/plugins/wind_monitor/static/wind_monitor.css?v=1.2.4" rel="stylesheet" type="text/css">
 
 <div id="plugin" class="windPanel">
     <div class="title">$_(u'Wind Speed Monitor settings - help')</div>
@@ -29,6 +29,9 @@ $var page: plugins
     <p>$_(u'Decimal calibration and threshold values accept both a decimal point and a decimal comma.')</p>
     <p>$_(u'One meter per second equals 3.6 kilometers per hour. Measurement accuracy depends on the pulses-per-rotation and speed-per-rotation calibration.')</p>
 </div>
+
+    <h4>MCP</h4>
+    <p>$_('Read cached wind measurements with wind_monitor__status. The response includes m/s, km/h, maximum, source, timestamp and validity. Samples older than 30 seconds or failed measurements return null current speeds. MCP never accesses I2C or RS485.')</p>
 
 <div id="controls">
     <a href=$plugins.plugin_url('wind_monitor.overview_page') class="button danger">$_(u'Cancel')</a>

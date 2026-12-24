@@ -195,11 +195,11 @@ class WindMonitorTemplateTests(unittest.TestCase):
     def test_manifest_and_template_assets_use_current_version(self):
         manifest = json.loads(
             (PLUGIN_ROOT / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.2.3')
+        self.assertEqual(manifest['version'], '1.2.4')
         for template_path in (PLUGIN_ROOT / 'templates').glob('*.html'):
             template = template_path.read_text(encoding='utf-8')
             if 'wind_monitor.css?' in template:
-                self.assertIn('wind_monitor.css?v=1.2.3', template)
+                self.assertIn('wind_monitor.css?v=1.2.4', template)
 
     def test_rs485_and_smbus_dependencies_are_optional(self):
         manifest = json.loads(

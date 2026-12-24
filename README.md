@@ -47,7 +47,7 @@ This table is generated from the `name`, `version` and `description` fields in e
 <!-- plugin-table:start -->
 | Plug-in | Version | Description |
 | --- | --- | --- |
-| [**Air Temperature and Humidity Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-air-temp-humi) | `1.0.7` | Monitors DHT temperature and humidity and optional DS18B20 sensors through an external I2C board. |
+| [**Air Temperature and Humidity Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-air-temp-humi) | `1.0.8` | Monitors DHT temperature and humidity and optional DS18B20 sensors through an external I2C board. |
 | [**Astro Sunrise and Sunset**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-sunrise-and-sunset) | `1.0.6` | Calculates astronomical dawn, sunrise, noon, sunset and dusk times for OSPy programs and mobile clients. |
 | [**Automation Rules**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-automation-rules) | `1.1.4` | Builds graphical AND/OR rules over cached provider and OSPy values, sends detailed notifications and optionally performs guarded control actions with incident locking. |
 | [**Button Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-button-control) | `1.0.0` | Controls OSPy functions through eight MCP23017 I2C buttons and indicator LEDs. |
@@ -68,7 +68,7 @@ This table is generated from the `name`, `version` and `description` fields in e
 | [**Label Maker**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-labelmaker) | `1.0.0` | Generates EAN13 barcodes and configurable QR code images. |
 | [**LCD Display**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-lcd-display) | `1.0.2` | Displays OSPy status information on a 16x2 HD44780 LCD through a PCF8574 I2C expander. |
 | [**Linux System Updater**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-linux-system-updater) | `1.0.0` | Checks and installs Debian Linux package updates on a schedule with live status, exclusions, SSL e-mail notices and optional reboot verification. |
-| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.1.2` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
+| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.1.3` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
 | [**Modbus Stations**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-modbus-stations) | `1.0.0` | Controls OSPy station outputs through Modbus RTU serial relay boards. |
 | [**Monthly Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-monthly-water-level) | `1.0.1` | Applies a configurable irrigation percentage adjustment for each calendar month. |
 | [**MQTT**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mqtt) | `1.0.1` | Shared MQTT client, status publishing and remote OSPy control. |
@@ -112,5 +112,5 @@ This table is generated from the `name`, `version` and `description` fields in e
 | [**Weather-based Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-water-level) | `1.1.2` | Calculates hourly OSPy water-level adjustment from weather balance, Zimmerman or evapotranspiration methods. |
 | [**Weather-based Water Level Netatmo**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-water-level-netatmo) | `1.0.0` | Adjusts OSPy water level using rainfall history from a configured Netatmo rain module. |
 | [**Webcam Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-webcam) | `1.0.0` | Captures and serves snapshots from a Linux USB webcam using fswebcam. |
-| [**Wind Speed Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-wind-monitor) | `1.2.3` | Measures wind through PCF8583 or Modbus sensors and can log, notify or run safety actions. |
+| [**Wind Speed Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-wind-monitor) | `1.2.4` | Measures wind through PCF8583 or Modbus sensors and can log, notify or run safety actions. |
 <!-- plugin-table:end -->

@@ -58,6 +58,8 @@ def optional_plugin(name):
     except Exception:
         return None
 
+dht_mcp_state = {'temperature': None, 'humidity': None, 'last_sample': 0, 'last_error': 0}
+
 tempDS = [-127,-127,-127,-127,-127,-127]
 tempDHT = 0
 humiDHT = 0
@@ -278,9 +280,13 @@ class Sender(Thread):
 
                           tempDHT = Temperature
                           humiDHT = Humidity
+                          record_dht_sample(Temperature, Humidity)
                           record_sensor_success()
+                        else:
+                          record_dht_error()
 
                       except:
+                        record_dht_error()
                         log.clear(NAME)
                         log.info(NAME, datetime_string())
                         if plugin_options['dht_type']==0: # DHT11
@@ -397,6 +403,33 @@ def stop():
        worker.join(5)
        if sender is worker and not worker.is_alive():
           sender = None
+
+
+def record_dht_sample(temperature, humidity):
+    with health_lock:
+        dht_mcp_state.update(temperature=temperature, humidity=humidity, last_sample=time.time())
+
+
+def record_dht_error():
+    with health_lock:
+        dht_mcp_state['last_error'] = time.time()
+
+
+def mcp_status():
+    """Read cached samples only; no GPIO, I2C, history or configuration writes."""
+    from .mcp import snapshot
+    with health_lock:
+        dht = dict(dht_mcp_state)
+        values = list(DS18B20_LAST_VALID)
+        timestamps = list(DS18B20_LAST_VALID_TS)
+    worker = sender
+    return snapshot(plugin_options, worker is not None and worker.is_alive(),
+                    dht, values, timestamps, time.time())
+
+
+def mcp_register(register):
+    register(name='status', description='Read cached DHT temperature/humidity and six DS18B20 channels with units, sample times and freshness; no hardware polling.',
+             handler=mcp_status, schema={'type': 'object', 'properties': {}, 'additionalProperties': False}, permission='read')
 
 
 def record_sensor_success():
@@ -616,10 +649,11 @@ def DS18B20_value_is_valid(value):
 
 def DS18B20_store_valid_values(teplota):
     now = time.time()
-    for i in range(0, 6):
-       if DS18B20_value_is_valid(teplota[i]):
-          DS18B20_LAST_VALID[i] = teplota[i]
-          DS18B20_LAST_VALID_TS[i] = now
+    with health_lock:
+       for i in range(0, 6):
+          if DS18B20_value_is_valid(teplota[i]):
+             DS18B20_LAST_VALID[i] = teplota[i]
+             DS18B20_LAST_VALID_TS[i] = now
 
 
 def DS18B20_apply_reading(teplota):

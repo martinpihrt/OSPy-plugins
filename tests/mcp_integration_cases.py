@@ -74,6 +74,64 @@ class MCPPluginIntegrationTests(unittest.TestCase):
         self.assertEqual(system['safe_run_once'], 'respect_safety' in inspect.signature(run_once.set).parameters)
         self.assertEqual(system['plugin'], self.m.VERSION)
 
+    def test_native_sensors_are_structured_json_over_the_actual_mcp_transport(self):
+        import asyncio, json, socket, time
+        import httpx
+        from mcp import ClientSession
+        from mcp.client.streamable_http import streamable_http_client
+        from ospy.sensors import _Sensor
+        from api.v1 import api
+        from plugins.mcp_server.transport import Worker, build_app
+
+        class FiniteSensors:
+            def __init__(self):self.items=[]
+            def get(self):return self.items[:]
+            def __getitem__(self,index):raise AssertionError('Do not iterate the legacy collection')
+        collection=FiniteSensors()
+        for index,value in enumerate((5.8,-127,'')):
+            sensor=object.__new__(_Sensor)
+            sensor.__dict__.update(_sensors=collection,name='Probe {}'.format(index),enabled=True,
+                manufacturer=0,sens_type=5,multi_type=0,com_type=0,response=index!=2,
+                last_read_value=[value]+['']*9,last_response=12345,
+                last_response_datetime='2026-12-24 12:00:00')
+            collection.items.append(sensor)
+        with patch.object(api,'sensors',collection),patch.object(options,'temp_unit','C'), \
+                patch.object(type(options),'save') as save:
+            identifier=self.m.store().create('sensor-response-test')
+            token=next(c['token'] for c in self.m.store().clients(True) if c['id']==identifier)
+            with socket.socket() as sock:
+                sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+            states=[]
+            worker=Worker(self.m.runtime,lambda:build_app(self.m.store(),self.m.tools(),
+                ['127.0.0.1:{}'.format(port)],[],self.m.VERSION),'127.0.0.1',port,states.append)
+            try:
+                deadline=time.monotonic()+10
+                while 'running' not in states and time.monotonic()<deadline:time.sleep(.02)
+                self.assertIn('running',states)
+                async def run():
+                    async with httpx.AsyncClient(headers={'Authorization':'Bearer '+token}) as client:
+                        async with streamable_http_client('http://127.0.0.1:{}/mcp'.format(port),http_client=client) as (read,write,_):
+                            async with ClientSession(read,write) as session:
+                                await session.initialize()
+                                response=await session.call_tool('ospy__sensors',{})
+                                self.assertFalse(response.isError)
+                                data=json.loads(response.content[0].text)
+                                self.assertEqual(len(data),3)
+                                self.assertTrue(all(isinstance(row,dict) for row in data))
+                                self.assertEqual(data[0]['id'],'sensor-0')
+                                self.assertEqual(data[0]['name'],'Probe 0')
+                                self.assertEqual(data[0]['last_response_datetime'],'2026-12-24 12:00:00')
+                                self.assertEqual(data[0]['display']['reading'],dict(value=5.8,unit='C',status='ok'))
+                                self.assertEqual(data[1]['display']['reading']['status'],'probe_error')
+                                self.assertEqual(data[2]['display']['reading']['status'],'pending')
+                                self.assertFalse(data[2]['display']['connected'])
+                                self.assertNotIn('_Sensor object',response.content[0].text)
+                asyncio.run(run())
+                save.assert_not_called()
+            finally:
+                worker.stop()
+                self.m.store().update(identifier,'delete')
+
     def test_credentials_live_under_the_configured_core_data_directory(self):
         expected = Path(TEST_DATA_DIR) / 'mcp/mcp.sqlite3'
         self.assertEqual(Path(self.m.store().path), expected)

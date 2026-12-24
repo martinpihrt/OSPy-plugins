@@ -69,6 +69,8 @@ codex mcp list</pre>
 export OSPY_MCP_TOKEN
 codex mcp list</pre>
     <p>$_('Check /mcp in Codex and request ospy__system and ospy__status first, followed by stations, programs, sensors and logs. A configuration parser check alone does not verify connectivity to your endpoint. Other clients must support Streamable HTTP and a custom Bearer header; this plugin does not provide OAuth discovery.')</p>
+    <h4>MCP</h4>
+    <p>$_('ospy__sensors returns JSON objects using the mobile API serializer: id, name, last_response_datetime and display.reading with value, unit and status. display.connected identifies connectivity; cached values do not prove a current measurement.')</p>
     <h4>$_('Clients, tokens and permissions')</h4>
     <p>$_('Each AI application should have a separate named client and token. Permissions are independent: configure does not automatically grant read or control. New clients default to read only. Administrators can show/copy tokens, change permissions, rotate tokens, revoke clients or delete them. Rotation invalidates the old token and enables the replacement.')</p>
     <ul>
