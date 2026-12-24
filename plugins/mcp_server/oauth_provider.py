@@ -177,7 +177,7 @@ class Provider:
         return dict(
             resource=self.store.resource,
             authorization_servers=[self.issuer],
-            scopes_supported=["read"],
+            scopes_supported=["read", "control", "configure"],
             bearer_methods_supported=["header"],
         )
 

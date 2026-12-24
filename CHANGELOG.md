@@ -2,6 +2,9 @@
 
 December 24 2026
 ----------------
+- MCP Server v1.1.2<br/>
+Added per-OAuth-connection permission editing with explicit reauthorization. Changed selections revoke old tokens, retain the registered client, require fresh administrator consent, and keep the new permissions within the client request and administrator selection. Advertised all supported scopes while keeping the default consent read-only. Added OAuth, UI and protocol regression tests.
+
 - MCP Server v1.1.1<br/>
 Preserve plugin health when the optional provider contract is absent or fails, and report provider availability explicitly without leaking exceptions. Show a waiting cursor only during active dependency installation. Added snapshot and cursor regression coverage.
 

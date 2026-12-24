@@ -4,8 +4,8 @@ $var page: plugins
 $code:
     job = state.get('installation', {'message': _('No dependency installation has been started.'), 'active': False, 'output': []})
 
-<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.1">
-<script src="/plugins/mcp_server/static/mcp_server.js?v=1.1.1" defer></script>
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.2">
+<script src="/plugins/mcp_server/static/mcp_server.js?v=1.1.2" defer></script>
 <div id="mcpServer" data-status-url="$plugins.plugin_url('mcp_server.status_json')" data-ready-text="$_('Ready')" data-install-text="$_('Install dependencies')" data-installing-text="$_('Installing dependencies')" data-failed-text="$_('Live status could not be loaded. Check the connection or sign in again.')">
     <div class="title">$_('MCP Server')</div>
     <div class="mcpActions"><a class="button upload mcpHelp" href="$plugins.plugin_url('mcp_server.help_page')">$_('Help')</a><a class="button refresh" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Refresh')</a></div>
@@ -95,13 +95,23 @@ $code:
         <section class="mcpCard">
             <h3>$_('OAuth connections')</h3>
             <p>$_('Revoke a connection to invalidate its access and refresh tokens. Delete an OAuth client to remove all its connections. Client secrets and OAuth tokens are never displayed here.')</p>
+            <p>$_('Saving changed permissions revokes the existing access and refresh tokens. Reconnect the application and approve access again; do not delete the registered OAuth client.')</p>
             $for grant in oauth.store.grants():
                 <form method="post" action="$plugins.plugin_url('mcp_server.settings_page')" class="mcpClient">
                     $:csrf_input()
-                    <input type="hidden" name="action" value="oauth_revoke">
                     <input type="hidden" name="grant" value="$grant['id']">
                     <p>$grant['name'] · $grant['subject'] · $(', '.join(grant['scopes'])) · $(_('Enabled') if grant['enabled'] else _('Revoked'))</p>
-                    <button class="button danger" type="submit">$_('Revoke')</button>
+                    $if grant['requested_scopes'] is not None:
+                        <p class="mcpWarning" role="status">$_('Reauthorization required:') $(', '.join(grant['requested_scopes']))</p>
+                    $if grant['enabled'] or grant['requested_scopes'] is not None:
+                        <div class="mcpRow">
+                            $for scope, label in [('read', _('Read')), ('control', _('Control')), ('configure', _('Configure'))]:
+                                <label class="mcpToggle"><span>$label</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="$scope" $:('checked' if scope in (grant['requested_scopes'] or grant['scopes']) else '')><span aria-hidden="true"></span></span></label>
+                        </div>
+                        <div class="mcpActions">
+                            <button class="button submit" name="action" value="oauth_permissions" type="submit">$_('Save permissions')</button>
+                            <button class="button danger" name="action" value="oauth_revoke" type="submit">$_('Revoke')</button>
+                        </div>
                 </form>
             <details><summary>$_('Registered OAuth clients')</summary>
                 $for client in oauth.store.clients():

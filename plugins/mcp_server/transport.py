@@ -132,7 +132,7 @@ def build_app(store, tools, hosts, origins, version, discover=lambda: None, oaut
                         pass  # Authentication still fails closed if storage is unavailable.
                 response = JSONResponse({'error': 'unauthorized'}, status_code=401,
                                         headers={'WWW-Authenticate': ('Bearer resource_metadata="' + oauth.issuer +
-                                            '/resource-metadata", scope="read"' if oauth is not None else 'Bearer'),
+                                            '/resource-metadata"' if oauth is not None else 'Bearer'),
                                             'Cache-Control': 'no-store'})
                 return await response(scope, receive, send)
             marker = client_id.set(client['id'])

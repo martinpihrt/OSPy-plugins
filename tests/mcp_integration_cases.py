@@ -455,6 +455,48 @@ class MCPPluginIntegrationTests(unittest.TestCase):
             self.assertEqual(data['scopes'],['read'])
             self.assertIsNone(provider.store.pending(identifier))
 
+    def test_oauth_permissions_edit_requires_fresh_consent(self):
+        if importlib.util.find_spec('ospy.mcp_bridge') is None:
+            self.skipTest('OAuth consent requires the companion OSPy update')
+        from urllib.parse import urlencode, urlsplit, parse_qs
+        with self.oauth_context(), self.route_app() as (app, session):
+            session.visitor = 'mcp-admin'
+            provider = self.m.get_oauth_provider()
+            identifier = self.new_oauth_request()
+            request, code = provider.store.approve(identifier, 'mcp-admin', ['read'], True)
+            client_id = request['client_id']
+            try:
+                first = provider.store.exchange_code(client_id, code)
+                grant_id = provider.store.access(first['access_token'])['grant_id']
+                url = '/plugins/mcp_server/settings'
+                rendered = app.request(url)
+                self.assertEqual(rendered.status, '200 OK', rendered.data)
+                self.assertIn(b'value="oauth_permissions"', rendered.data)
+                form = dict(action='oauth_permissions', grant=grant_id, read='on', control='on', csrf='wrong')
+                self.assertEqual(app.request(url, method='POST', data=urlencode(form)).status, '403 Forbidden')
+                self.assertIsNotNone(provider.store.access(first['access_token']))
+                form['csrf'] = 'route-csrf'
+                self.assert_settings_redirect(app.request(url, method='POST', data=urlencode(form)))
+                self.assertIsNone(provider.store.access(first['access_token']))
+                self.assertEqual(next(g for g in provider.store.grants() if g['id'] == grant_id)['requested_scopes'], ['control','read'])
+                self.assertIn(b'control, read', app.request(url).data)
+                reconnect = provider.store.begin(provider.store.client(client_id), dict(request,
+                    scopes=['read','control','configure']))
+                response = app.request('/mcp_authorize?'+urlencode({'request':reconnect}))
+                self.assertEqual(response.status, '200 OK', response.data)
+                self.assertIn(b'name="read" checked', response.data)
+                self.assertIn(b'name="control" checked', response.data)
+                self.assertNotIn(b'name="configure"', response.data)
+                consent = dict(request=reconnect, action='approve', read='on', control='on', csrf='route-csrf')
+                response = app.request('/mcp_authorize', method='POST', data=urlencode(consent))
+                self.assertEqual(response.status, '303 See Other', response.data)
+                code = parse_qs(urlsplit(response.headers['Location']).query)['code'][0]
+                fresh = provider.store.exchange_code(client_id, code)
+                self.assertEqual(set(fresh['scope'].split()), {'read','control'})
+                self.assertIsNone(provider.store.access(first['access_token']))
+            finally:
+                provider.store.delete_client(client_id)
+
     def test_oauth_login_return_and_metadata_only_when_enabled(self):
         import importlib.util
         if importlib.util.find_spec('ospy.mcp_bridge') is None:

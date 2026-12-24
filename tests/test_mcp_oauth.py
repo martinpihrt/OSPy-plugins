@@ -145,6 +145,80 @@ class OAuthStoreTests(unittest.TestCase):
         reloaded.revoke(access["grant_id"])
         self.assertIsNone(self.store.access(token["access_token"]))
 
+    def test_permission_edit_requires_new_consent_without_deleting_client(self):
+        first = self.store.exchange_code(self.client['client_id'], self.grant())
+        old_id = self.store.access(first['access_token'])['grant_id']
+        # A long-lived registration must not disappear during grant replacement.
+        with self.base.connect() as db:
+            db.execute('UPDATE oauth_clients SET created=created-172800 WHERE id=?', (self.client['client_id'],))
+        self.assertFalse(self.store.request_permissions(old_id, ['read']))
+        self.assertIsNotNone(self.store.access(first['access_token']))
+        self.assertTrue(self.store.request_permissions(old_id, ['read', 'control']))
+        self.assertIsNone(self.store.access(first['access_token']))
+        self.assertIsNone(self.store.refresh(self.client['client_id'], first['refresh_token']))
+        with self.assertRaises(oauth.OAuthFailure):
+            self.store.exchange_refresh(self.client['client_id'], first['refresh_token'], ['read', 'control'])
+        self.assertEqual(self.store.grants()[0]['requested_scopes'], ['control', 'read'])
+        self.assertEqual(self.store.clients()[0]['id'], self.client['client_id'])
+        # A reconnect that requests only read cannot silently complete a scope upgrade.
+        incomplete = self.request()
+        self.assertEqual(self.store.consent_options(self.store.pending(incomplete), 'admin')['missing'], ['control'])
+        with self.assertRaises(oauth.OAuthFailure):
+            self.store.approve(incomplete, 'admin', ['read'], True)
+        # The next consent is capped at the administrator's selection, even if a
+        # client asks for every advertised scope or submits a forged checkbox.
+        pending = self.request(scopes=['read', 'control', 'configure'])
+        choices = self.store.consent_options(self.store.pending(pending), 'admin')
+        self.assertEqual(choices, dict(scopes=['control', 'read'], selected=['control', 'read'], missing=[], reauthorize=True))
+        with self.assertRaises(oauth.OAuthFailure):
+            self.store.approve(pending, 'admin', ['read', 'control', 'configure'], True)
+        _, code = self.store.approve(pending, 'admin', ['read', 'control'], True)
+        current = self.store.exchange_code(self.client['client_id'], code)
+        self.assertEqual(set(current['scope'].split()), {'read', 'control'})
+        self.assertIsNone(self.store.access(first['access_token']))
+        self.assertNotEqual(self.store.access(current['access_token'])['grant_id'], old_id)
+        self.assertIsNone(self.store.grants()[0]['requested_scopes'])
+        self.assertEqual(len(self.store.clients()), 1)
+
+    def test_existing_database_migrates_without_revoking_tokens(self):
+        token = self.store.exchange_code(self.client['client_id'], self.grant())
+        with self.base.connect() as db:
+            db.execute('DROP TABLE oauth_reauthorize')
+        reloaded = oauth.OAuthStore(self.base, self.store.resource, lambda subject: self.owner)
+        self.assertIsNotNone(reloaded.access(token['access_token']))
+        self.assertIsNone(reloaded.grants()[0]['requested_scopes'])
+
+    def test_pending_permission_change_is_persistent_editable_and_cancelable(self):
+        token = self.store.exchange_code(self.client['client_id'], self.grant(['read', 'control']))
+        grant_id = self.store.access(token['access_token'])['grant_id']
+        self.store.request_permissions(grant_id, ['read'])
+        reloaded = oauth.OAuthStore(self.base, self.store.resource, lambda subject: self.owner)
+        self.assertEqual(reloaded.grants()[0]['requested_scopes'], ['read'])
+        self.assertIsNone(reloaded.access(token['access_token']))
+        reloaded.request_permissions(grant_id, ['configure'])
+        self.assertEqual(reloaded.grants()[0]['requested_scopes'], ['configure'])
+        reloaded.revoke(grant_id)
+        self.assertIsNone(reloaded.grants()[0]['requested_scopes'])
+        self.assertIsNone(reloaded.access(token['access_token']))
+        with self.assertRaises(oauth.OAuthFailure):
+            reloaded.request_permissions(grant_id, ['read'])
+
+    def test_permission_change_restricted_to_registered_client_and_resource(self):
+        token = self.store.exchange_code(self.client['client_id'], self.grant())
+        grant_id = self.store.access(token['access_token'])['grant_id']
+        self.store.request_permissions(grant_id, ['read', 'control'])
+        other = dict(self.client, client_id='different-client-67890')
+        self.store.register(other)
+        request = dict(client_id=other['client_id'], scopes=['read', 'control'], resource=self.store.resource)
+        self.assertEqual(self.store.consent_options(request, 'admin')['selected'], ['read'])
+        self.owner = 'changed-owner-state'
+        self.assertFalse(self.store.consent_options(dict(request, client_id=self.client['client_id']), 'admin')['reauthorize'])
+        with self.assertRaises(oauth.OAuthFailure):
+            self.store.request_permissions(grant_id, ['read'])
+        self.store.delete_client(self.client['client_id'])
+        with self.base.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM oauth_reauthorize').fetchone()[0], 0)
+
 
 """OAuth protocol regression tests using the official SDK HTTP handlers."""
 import asyncio
@@ -257,12 +331,52 @@ class OAuthProtocolTests(unittest.TestCase):
 
         self.run_async(run)
 
+    def test_existing_read_registration_can_reauthorize_with_new_scopes(self):
+        async def run(client, provider):
+            response = await client.post('/register', json=dict(
+                client_name='ChatGPT', redirect_uris=['https://chatgpt.example/callback'],
+                token_endpoint_auth_method='none', grant_types=['authorization_code', 'refresh_token'],
+                response_types=['code'], scope='read'))
+            self.assertEqual(response.status_code, 201, response.text)
+            registered = response.json()
+            identifier = registered['client_id']
+            verifier = 'test-verifier-' + 'x' * 50
+            challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
+            params = dict(client_id=identifier, redirect_uri='https://chatgpt.example/callback',
+                          response_type='code', scope='read', state='client-state',
+                          resource=self.store.resource, code_challenge=challenge, code_challenge_method='S256')
+            response = await client.get('/authorize', params=params)
+            self.assertEqual(response.status_code, 302, response.text)
+            pending = parse_qs(urlsplit(response.headers['location']).query)['request'][0]
+            _, code = self.store.approve(pending, 'admin', ['read'], True)
+            form = dict(grant_type='authorization_code', client_id=identifier, code=code,
+                        redirect_uri=params['redirect_uri'], code_verifier=verifier, resource=self.store.resource)
+            response = await client.post('/token', data=form)
+            self.assertEqual(response.status_code, 200, response.text)
+            original = response.json()
+            grant = self.store.access(original['access_token'])['grant_id']
+            self.store.request_permissions(grant, ['read', 'control'])
+            self.assertIsNone(self.store.access(original['access_token']))
+            # The same client ID registered with read only can now request all
+            # advertised scopes, while the actual grant is still consent-capped.
+            response = await client.get('/authorize', params=dict(params, scope='read control configure'))
+            self.assertEqual(response.status_code, 302, response.text)
+            pending = parse_qs(urlsplit(response.headers['location']).query)['request'][0]
+            _, code = self.store.approve(pending, 'admin', ['read', 'control'], True)
+            response = await client.post('/token', data=dict(form, code=code))
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(set(response.json()['scope'].split()), {'read', 'control'})
+            self.assertEqual(len([c for c in self.store.clients() if c['id'] == identifier]), 1)
+        self.run_async(run)
+
     def test_metadata_callback_and_public_endpoint_guards(self):
         async def run(client, provider):
             self.assertEqual(
                 (await client.get("/resource-metadata")).json()["resource"],
                 self.store.resource,
             )
+            self.assertEqual(set((await client.get('/resource-metadata')).json()['scopes_supported']),
+                             {'read', 'control', 'configure'})
             self.assertEqual(
                 (
                     await client.get(
@@ -453,6 +567,7 @@ class OAuthMCPHttpTests(unittest.TestCase):
                 provider.issuer + "/resource-metadata",
                 response.headers["www-authenticate"],
             )
+            self.assertNotIn('scope="read"', response.headers['www-authenticate'])
             response = client.get(self.url + "/oauth/resource-metadata")
             self.assertEqual(response.status_code, 200, response.text)
             self.assertEqual(response.json()["resource"], oauth.resource)

@@ -53,6 +53,7 @@ def checked_redirect(value):
 class OAuthStore:
     ACCESS_SECONDS = 900
     GRANT_SECONDS = 30 * 24 * 3600
+    REAUTHORIZE_SECONDS = 24 * 3600
 
     def __init__(self, base, resource, owner_state):
         self.base, self.resource, self.owner_state = base, resource, owner_state
@@ -77,6 +78,10 @@ class OAuthStore:
                     expires REAL NOT NULL, used INTEGER NOT NULL);
                 CREATE TABLE IF NOT EXISTS oauth_limits (
                     bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS oauth_reauthorize (
+                    client TEXT NOT NULL, subject TEXT NOT NULL, resource TEXT NOT NULL,
+                    grant_id TEXT UNIQUE NOT NULL, scopes TEXT NOT NULL, expires REAL NOT NULL,
+                    PRIMARY KEY (client, subject, resource));
             """)
 
     def _prune(self, db):
@@ -88,8 +93,10 @@ class OAuthStore:
             "oauth_refresh",
             "oauth_grants",
             "oauth_limits",
+            "oauth_reauthorize",
         ):
             db.execute("DELETE FROM " + table + " WHERE expires<=?", (now,))
+        db.execute("DELETE FROM oauth_reauthorize WHERE grant_id NOT IN (SELECT id FROM oauth_grants)")
         for table in ("oauth_access", "oauth_refresh"):
             db.execute(
                 "DELETE FROM "
@@ -199,6 +206,67 @@ class OAuthStore:
             return None
         return data
 
+    def _scope_change(self, db, client, subject, owner):
+        row = db.execute(
+            "SELECT r.*, g.owner_state FROM oauth_reauthorize r JOIN oauth_grants g "
+            "ON r.grant_id=g.id WHERE r.client=? AND r.subject=? AND r.resource=? "
+            "AND r.expires>? AND g.expires>? AND g.enabled=0",
+            (client, subject, self.resource, time.time(), time.time()),
+        ).fetchone()
+        if not row or not owner or not hmac.compare_digest(owner, row["owner_state"]):
+            return None
+        return dict(row)
+
+    def request_permissions(self, grant_id, scopes):
+        """Revoke the old grant and prepare a fresh, explicitly consented authorization."""
+        desired = checked_scopes(scopes)
+        with self.lock, self.base.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            self._prune(db)
+            grant = db.execute("SELECT * FROM oauth_grants WHERE id=? AND resource=?",
+                               (grant_id, self.resource)).fetchone()
+            if not grant:
+                raise OAuthFailure("invalid_grant")
+            owner = self.owner_state(grant["subject"])
+            if not owner or not hmac.compare_digest(owner, grant["owner_state"]):
+                raise OAuthFailure("invalid_grant")
+            change = self._scope_change(db, grant["client"], grant["subject"], owner)
+            if change and change["grant_id"] != grant_id:
+                raise OAuthFailure("temporarily_unavailable")
+            if not grant["enabled"] and not change:
+                raise OAuthFailure("invalid_grant")
+            if grant["enabled"] and desired == sorted(json.loads(grant["scopes"])):
+                return False
+            row = db.execute("SELECT data FROM oauth_clients WHERE id=?", (grant["client"],)).fetchone()
+            if not row:
+                raise OAuthFailure("invalid_client")
+            # Registration limits what a client may request, not its token
+            # privileges. Allow it to request the advertised scopes after this
+            # explicit edit; the next consent is capped at the selected scopes.
+            # Other grants and their existing tokens are never expanded.
+            client = json.loads(row["data"])
+            client["scope"] = " ".join(sorted(SCOPES))
+            db.execute("UPDATE oauth_clients SET data=? WHERE id=?",
+                       (json.dumps(client, allow_nan=False), grant["client"]))
+            db.execute("UPDATE oauth_grants SET enabled=0 WHERE id=?", (grant_id,))
+            db.execute("INSERT OR REPLACE INTO oauth_reauthorize VALUES (?, ?, ?, ?, ?, ?)",
+                       (grant["client"], grant["subject"], self.resource, grant_id,
+                        json.dumps(desired), min(grant["expires"], time.time() + self.REAUTHORIZE_SECONDS)))
+        return True
+
+    def consent_options(self, request, subject):
+        """Select only requested scopes; an edit additionally caps the next consent."""
+        owner = self.owner_state(subject)
+        with self.lock, self.base.connect() as db:
+            change = self._scope_change(db, request["client_id"], subject, owner)
+        requested = set(request["scopes"])
+        if not change:
+            return dict(scopes=sorted(requested), selected=["read"] if "read" in requested else [],
+                        missing=[], reauthorize=False)
+        desired = set(json.loads(change["scopes"]))
+        return dict(scopes=sorted(desired & requested), selected=sorted(desired & requested),
+                    missing=sorted(desired - requested), reauthorize=True)
+
     def approve(self, identifier, subject, scopes, allow):
         owner = self.owner_state(subject)
         if not owner:
@@ -217,10 +285,22 @@ class OAuthStore:
                 request["scopes"]
             ):
                 raise OAuthFailure("invalid_scope")
+            change = self._scope_change(db, request["client_id"], subject, owner)
+            if allow and change:
+                desired = set(json.loads(change["scopes"]))
+                if not desired <= set(request["scopes"]) or not set(granted) <= desired:
+                    raise OAuthFailure("invalid_scope")
             db.execute("DELETE FROM oauth_pending WHERE id=?", (identifier,))
             if not allow:
                 return request, None
             self._prune(db)
+            if change:
+                # Never re-enable the old grant: its old token family must stay
+                # invalid forever. Removing it also avoids exhausting grant slots.
+                db.execute("DELETE FROM oauth_reauthorize WHERE grant_id=?", (change["grant_id"],))
+                db.execute("DELETE FROM oauth_access WHERE grant_id=?", (change["grant_id"],))
+                db.execute("DELETE FROM oauth_refresh WHERE grant_id=?", (change["grant_id"],))
+                db.execute("DELETE FROM oauth_grants WHERE id=?", (change["grant_id"],))
             if db.execute("SELECT count(*) FROM oauth_grants").fetchone()[0] >= 100:
                 raise OAuthFailure("temporarily_unavailable")
             grant_id = secrets.token_hex(12)
@@ -409,11 +489,13 @@ class OAuthStore:
     def revoke(self, grant_id):
         with self.lock, self.base.connect() as db:
             db.execute("UPDATE oauth_grants SET enabled=0 WHERE id=?", (grant_id,))
+            db.execute("DELETE FROM oauth_reauthorize WHERE grant_id=?", (grant_id,))
 
     def delete_client(self, client_id):
         with self.lock, self.base.connect() as db:
             db.execute("DELETE FROM oauth_clients WHERE id=?", (client_id,))
             db.execute("DELETE FROM oauth_grants WHERE client=?", (client_id,))
+            db.execute("DELETE FROM oauth_reauthorize WHERE client=?", (client_id,))
             # Pending requests and codes also check the client when used.
             self._prune(db)
 
@@ -437,11 +519,14 @@ class OAuthStore:
             rows = [
                 dict(r)
                 for r in db.execute(
-                    "SELECT id,client,subject,scopes,expires,enabled FROM oauth_grants ORDER BY expires DESC LIMIT 100"
+                    "SELECT g.id,g.client,g.subject,g.scopes,g.expires,g.enabled,r.scopes AS requested_scopes "
+                    "FROM oauth_grants g LEFT JOIN oauth_reauthorize r ON r.grant_id=g.id "
+                    "ORDER BY g.expires DESC LIMIT 100"
                 )
             ]
         for row in rows:
             row["scopes"] = json.loads(row["scopes"])
+            row["requested_scopes"] = json.loads(row["requested_scopes"]) if row["requested_scopes"] else None
             row["name"] = (self.client(row["client"]) or {}).get(
                 "client_name"
             ) or "OAuth client"

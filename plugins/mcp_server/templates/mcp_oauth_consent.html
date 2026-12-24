@@ -1,22 +1,27 @@
-$def with(request_id, client_name, redirect_uri, scopes, action_url)
+$def with(request_id, client_name, redirect_uri, scopes, action_url, selected=None, missing=None, reauthorize=False)
 $var title: $_('Authorize MCP access')
 $var page: plugins
-<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.0">
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.2">
 <section class="mcpCard">
     <h2>$_('Authorize MCP access')</h2>
     <p>$_('Only approve an application you intended to connect. The client name is supplied by the application and is not a verified identity.')</p>
     <p><strong>$_('Client'):</strong> $client_name</p>
     <p><strong>$_('Redirect URI'):</strong> $redirect_uri</p>
-    <p>$_('Choose the permissions to grant. Read is selected by default when requested. Control can start or stop irrigation; Configure can change OSPy settings.')</p>
+    $if reauthorize:
+        <p>$_('Review and explicitly approve the updated permissions. The previous OAuth tokens are revoked.')</p>
+    $else:
+        <p>$_('Choose the permissions to grant. Read is selected by default when requested. Control can start or stop irrigation; Configure can change OSPy settings.')</p>
+    $if missing:
+        <p role="alert" class="mcpWarning">$_('This client did not request all selected permissions. Reconnect using the updated permissions. Missing:') $(', '.join(missing))</p>
     <form method="post" action="$action_url">
         $:csrf_input()
         <input type="hidden" name="request" value="$request_id">
         <div class="mcpRow">
             $for scope, label in [('read', _('Read')), ('control', _('Control')), ('configure', _('Configure'))]:
                 $if scope in scopes:
-                    <label class="mcpToggle"><span>$label</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="$scope" $:('checked' if scope == 'read' else '')><span aria-hidden="true"></span></span></label>
+                    <label class="mcpToggle"><span>$label</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="$scope" $:('checked' if scope in (selected if selected is not None else ['read']) else '')><span aria-hidden="true"></span></span></label>
         </div>
         <p>$_('Access tokens last 15 minutes. The connection can renew access for up to 30 days and can be revoked in MCP settings.')</p>
-        <div class="mcpActions"><button type="submit" class="button submit" name="action" value="approve">$_('Approve')</button><button type="submit" class="button cancel" name="action" value="deny">$_('Deny')</button></div>
+        <div class="mcpActions"><button type="submit" class="button submit" name="action" value="approve" $:('disabled' if missing else '')>$_('Approve')</button><button type="submit" class="button cancel" name="action" value="deny">$_('Deny')</button></div>
     </form>
 </section>

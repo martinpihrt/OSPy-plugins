@@ -126,10 +126,14 @@ def consent(page, plugin, post=False):
         raise web.seeother(destination, True)
     session["mcp_oauth_consent"] = identifier
     client = provider.store.client(pending["client_id"])
+    permissions = provider.store.consent_options(pending, current_admin())
     return page.plugin_render.mcp_oauth_consent(
         identifier,
         client.get("client_name") or "OAuth client",
         pending["redirect_uri"],
-        pending["scopes"],
+        permissions["scopes"],
         "/mcp_authorize",
+        permissions["selected"],
+        permissions["missing"],
+        permissions["reauthorize"],
     )
