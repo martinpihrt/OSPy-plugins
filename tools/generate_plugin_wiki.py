@@ -483,6 +483,16 @@ def render_plugin_page(plugin: dict[str, object], by_id: dict[str, dict[str, obj
     permissions = display_list(manifest.get("permissions", []))
     author = manifest.get("author") or "Not specified"
     source = f"{REPOSITORY_URL}/tree/master/plugins/{plugin_id}"
+    beta_source = f"{REPOSITORY_URL}/tree/beta/plugins/{plugin_id}"
+    # A beta-only plugin must not link to a directory absent from master.
+    # Only an exact official repository directory can override the source link;
+    # unrelated project homepages remain separate from source-code navigation.
+    if manifest.get("homepage") in (source, beta_source):
+        source = manifest["homepage"]
+    availability = (
+        ["This plug-in is available from the `beta` plug-in channel.", ""]
+        if source == beta_source else []
+    )
     lines = [
         GENERATED_MARKER,
         "",
@@ -490,6 +500,7 @@ def render_plugin_page(plugin: dict[str, object], by_id: dict[str, dict[str, obj
         "",
         f"> {plugin['description']}",
         "",
+        *availability,
         "## At a glance",
         "",
         "| Item | Value |",

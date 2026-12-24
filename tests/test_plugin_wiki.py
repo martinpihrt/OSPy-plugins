@@ -44,6 +44,20 @@ class PluginWikiTests(unittest.TestCase):
                 self.assertNotIn("$def with", content)
                 self.assertNotIn("plugin_url(", content)
 
+    def test_mcp_page_links_to_its_available_beta_source(self):
+        page = (self.wiki / "Plugin-mcp-server.md").read_text(encoding="utf-8")
+        self.assertIn("This plug-in is available from the `beta` plug-in channel.", page)
+        self.assertIn(
+            "https://github.com/martinpihrt/OSPy-plugins/tree/beta/plugins/mcp_server",
+            page,
+        )
+        self.assertNotIn(
+            "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/mcp_server",
+            page,
+        )
+        catalog = (self.wiki / "Plugin-Catalog.md").read_text(encoding="utf-8")
+        self.assertIn("[MCP Server](Plugin-mcp-server)", catalog)
+
     def test_generated_wiki_is_current_and_has_navigation(self):
         result = subprocess.run(
             [sys.executable, str(GENERATOR), str(self.wiki), "--check"],
