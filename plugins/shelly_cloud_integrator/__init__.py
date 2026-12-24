@@ -194,7 +194,7 @@ class Sender(Thread):
                                     if plugin_options['reading_type'][i] == 0:
                                         log.debug(NAME, _('Device Response'))
                                 else:
-                                    log.debug(NAME, _('Response from Shelly cloud: {}'.format(response.status_code)))
+                                    log.debug(NAME, _('Response from Shelly cloud: {}').format(response.status_code))
                                     self._mark_request_failure(id, 60)
                                     msg += _('[{}: ERROR] ').format(plugin_options['sensor_label'][i])
                                     msg_info += _('{}: Error: HTTP {}\n').format(plugin_options['sensor_label'][i], response.status_code)

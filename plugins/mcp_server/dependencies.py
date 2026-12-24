@@ -170,7 +170,7 @@ class DependencyInstaller:
             else:
                 output = '\n'.join(self.snapshot()['output']).lower()
                 if 'externally-managed-environment' in output or 'externally managed' in output:
-                    message = _('System Python is externally managed. Install dependencies in the virtual environment used by the OSPy service.')
+                    message = _("System Python is externally managed. Run the OSPy installer and choose Prepare or repair the existing OSPy virtual environment. Then return here to install this plugin's dependencies.")
                 elif 'no module named pip' in output:
                     message = _('pip is missing from the OSPy Python environment. Install pip in the service virtual environment.')
                 elif 'permission denied' in output or 'access is denied' in output:

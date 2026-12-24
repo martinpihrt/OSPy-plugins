@@ -68,7 +68,7 @@ This table is generated from the `name`, `version` and `description` fields in e
 | [**Label Maker**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-labelmaker) | `1.0.0` | Generates EAN13 barcodes and configurable QR code images. |
 | [**LCD Display**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-lcd-display) | `1.0.2` | Displays OSPy status information on a 16x2 HD44780 LCD through a PCF8574 I2C expander. |
 | [**Linux System Updater**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-linux-system-updater) | `1.0.0` | Checks and installs Debian Linux package updates on a schedule with live status, exclusions, SSL e-mail notices and optional reboot verification. |
-| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.0.1` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
+| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.0.2` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
 | [**Modbus Stations**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-modbus-stations) | `1.0.0` | Controls OSPy station outputs through Modbus RTU serial relay boards. |
 | [**Monthly Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-monthly-water-level) | `1.0.1` | Applies a configurable irrigation percentage adjustment for each calendar month. |
 | [**MQTT**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mqtt) | `1.0.1` | Shared MQTT client, status publishing and remote OSPy control. |
@@ -86,7 +86,7 @@ This table is generated from the `name`, `version` and `description` fields in e
 | [**Remote FTP Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-remote-ftp-control) | `1.0.0` | Exchanges command and status files through FTP for legacy remote control of OSPy. |
 | [**Remote Notifications**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-remote-notifications) | `1.0.0` | Sends OSPy status and event notifications to a configured remote PHP and SQL web service. |
 | [**RS485 Communication**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-rs485-communication) | `1.0.3` | Provides a central RS485 worker and FIFO rs485_queue for OSPy plug-ins, with Waveshare CH343G auto-detection, status monitoring and adapter testing. |
-| [**Shelly Cloud Integration**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-shelly-cloud-integrator) | `1.0.8` | Loads and caches configured Shelly device states from the Shelly Cloud API for OSPy and other plug-ins. |
+| [**Shelly Cloud Integration**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-shelly-cloud-integrator) | `1.0.9` | Loads and caches configured Shelly device states from the Shelly Cloud API for OSPy and other plug-ins. |
 | [**Signaling Examples**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-signaling-examples) | `1.0.0` | Demonstrates OSPy and plug-in signal subscriptions and records received events. |
 | [**SMS Modem**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-sms-adj) | `1.0.0` | Receives authorized SMS commands through a Gammu-compatible modem and returns OSPy status by SMS. |
 | [**Speed Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-speed-monitor) | `1.0.0` | Measures and logs Internet ping, download and upload performance at scheduled intervals. |

@@ -3,6 +3,8 @@ Shelly Cloud Integration Readme
 
 Tested in Python 3+
 
+Version 1.0.9 translates the HTTP response message before inserting the response status, so the shared language catalog can match the message template.
+
 The plug-in includes a `plugin.json` manifest and reports its worker, Shelly server, configured, loaded and online devices, retry state, latest request and errors through the OSPy system health interface. The cloud authorization key is not included in diagnostics or the settings JSON endpoint.
 
 How to get the latest device status via Shelly Cloud API and curl. Path: https://server_uri/device/status.

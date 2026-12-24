@@ -2,6 +2,12 @@
 
 December 24 2026
 ----------------
+(Martin Pihrt) - Shelly Cloud Integration v1.0.9<br/>
+Corrected the HTTP response log message to translate its template before formatting the status code, making it extractable and usable by all language catalogs.
+
+(Martin Pihrt) - MCP Server v1.0.2<br/>
+The externally managed Python message now directs administrators to the OSPy installer runtime migration option. Clarified that the installer prepares the environment and systemd service, while the plugin installs only its own dependencies into the running interpreter. Updated settings guidance, help, README and regression coverage.
+
 (Martin Pihrt) - MCP Server v1.0.1<br/>
 Matched the Linux System Updater layout with blue panels, status cards and switches. Removed the duplicate version line. Corrected nested plugin redirects for settings and all client/token actions. Dependency installation now stays on the page with bounded sanitized live output, actionable failures, cancellation and timeout. Added installer and actual nested-route regression tests.
 

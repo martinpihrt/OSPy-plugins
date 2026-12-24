@@ -11,7 +11,7 @@ $var page: plugins
     <ol>
         <li>$_('Back up OSPy and secure or disconnect physical valves before control tests. Install the plugin and companion core changes in the intended test installation.')</li>
         <li>$_('Activate MCP Server in the plugin manager and open its settings using an administrator account. Missing or unsupported dependencies appear with an installation button.')</li>
-        <li>$_('Install dependencies into the Python environment running the OSPy service, then restart OSPy. Installation uses a fixed pip command in the background without sudo or overrides for externally managed system Python. Use the service virtual environment if system package protection prevents installation.')</li>
+        <li>$_('Install dependencies into the Python environment running the OSPy service, then restart OSPy. Installation uses a fixed pip command in the background without sudo or overrides for externally managed system Python. If system package protection prevents installation, run the current OSPy installer and choose Prepare or repair the existing OSPy virtual environment. The installer owns environment preparation and service migration; return here afterward to install MCP dependencies.')</li>
         <li>$_('Keep the listener on loopback, choose an unused port, configure your HTTPS proxy or VPN and add the exact HTTP Host value used by the client. Enable the listener explicitly, save and check plugin health and the footer.')</li>
         <li>$_('Create a separate read-only client for each AI application, copy its token into the client process environment and start by reading versions and status. Grant control or configuration permission only when required.')</li>
     </ol>

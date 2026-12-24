@@ -72,7 +72,7 @@ class DependencyInstallerTests(unittest.TestCase):
         state = self.finish(self.make_installer(b'error: externally-managed-environment\nThis environment is externally managed\n', 1))
         self.assertEqual(state['phase'], 'failed')
         self.assertEqual(state['returncode'], 1)
-        self.assertEqual(state['message'], dependencies._('System Python is externally managed. Install dependencies in the virtual environment used by the OSPy service.'))
+        self.assertEqual(state['message'], dependencies._("System Python is externally managed. Run the OSPy installer and choose Prepare or repair the existing OSPy virtual environment. Then return here to install this plugin's dependencies."))
         self.assertIn('externally-managed-environment', '\n'.join(state['output']))
 
     def test_missing_pip_error_is_visible(self):
