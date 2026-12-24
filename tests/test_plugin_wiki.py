@@ -46,7 +46,7 @@ class PluginWikiTests(unittest.TestCase):
 
     def test_mcp_page_links_to_its_available_beta_source(self):
         page = (self.wiki / "Plugin-mcp-server.md").read_text(encoding="utf-8")
-        self.assertIn("This plug-in is available from the `beta` plug-in channel.", page)
+        self.assertNotIn("This plug-in is available from the `beta` plug-in channel.", page)
         self.assertIn(
             "https://github.com/martinpihrt/OSPy-plugins/tree/beta/plugins/mcp_server",
             page,

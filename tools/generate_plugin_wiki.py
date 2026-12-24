@@ -489,10 +489,6 @@ def render_plugin_page(plugin: dict[str, object], by_id: dict[str, dict[str, obj
     # unrelated project homepages remain separate from source-code navigation.
     if manifest.get("homepage") in (source, beta_source):
         source = manifest["homepage"]
-    availability = (
-        ["This plug-in is available from the `beta` plug-in channel.", ""]
-        if source == beta_source else []
-    )
     lines = [
         GENERATED_MARKER,
         "",
@@ -500,7 +496,6 @@ def render_plugin_page(plugin: dict[str, object], by_id: dict[str, dict[str, obj
         "",
         f"> {plugin['description']}",
         "",
-        *availability,
         "## At a glance",
         "",
         "| Item | Value |",
