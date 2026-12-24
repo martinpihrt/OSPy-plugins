@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } finally {
             submitting = false;
             if (lastState) render(lastState);
-            else { button.disabled = false; button.textContent = root.dataset.installText; }
+            else { button.disabled = false; button.textContent = root.dataset.installText; form.setAttribute('aria-busy', 'false'); }
             schedule(500);
         }
     });

@@ -2,6 +2,12 @@
 
 December 24 2026
 ----------------
+- MCP Server v1.1.1<br/>
+Preserve plugin health when the optional provider contract is absent or fails, and report provider availability explicitly without leaking exceptions. Show a waiting cursor only during active dependency installation. Added snapshot and cursor regression coverage.
+
+- UPS Monitor v1.0.6<br/>
+Register the read-only `ups_adj__status` MCP tool with cached mains, countdown, monitoring state and measurement freshness; stale or unavailable data is reported as unknown. Added regression coverage without accessing GPIO.
+
 (Martin Pihrt) - MCP Server v1.1.0<br/>
 Added optional administrator-consented OAuth for ChatGPT with PKCE S256, rotating refresh tokens, resource binding and revocation. Fixed Bearer tokens for Codex remain available. Added public discovery and existing-login integration, connection management, complete localized help and verified ChatGPT web setup instructions. All OAuth tests are maintained in the plugin repository.
 

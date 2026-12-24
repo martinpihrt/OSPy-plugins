@@ -1,6 +1,6 @@
 # MCP Server for OSPy
 
-Plugin version: **1.1.0**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
+Plugin version: **1.1.1**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
 
 ## Requirements and installation
 
@@ -63,7 +63,7 @@ Clients discover names, descriptions, JSON Schema parameters and read-only hints
 | `ospy__sensors` | read | Sensor values using OSPy's serializer |
 | `ospy__settings` | read | Supported non-secret settings |
 | `ospy__plugins` | read | Installed plugin IDs, versions and running state |
-| `ospy__plugin_snapshot` | read | `plugin`: running plugin ID; health and explicit provider snapshot |
+| `ospy__plugin_snapshot` | read | `plugin`: running plugin ID; health and optional provider snapshot |
 | `ospy__system` | read | OSPy, plugin and Python versions, platform and safe Run-Once capability |
 | `ospy__diagnostics` | read | Core component health |
 | `ospy__logs` | read | `kind`: `runs` or `events`; `limit`: 1–500, default 100 |
@@ -131,7 +131,7 @@ Configure DNS and the TLS certificate for the installation. Preserve MCP methods
 
 ## Registering tools from other plugins
 
-Installed Python plugins are trusted local code with OSPy's process privileges. MCP does not automatically export all functions, settings, files or CLI commands. UPS Monitor (`ups_adj`), Network Ping Monitor (`network_ping_monitor`), RS485 (`rs485_communication`) and CLI Control (`cli_control`) can use the common health/provider read adapter. Additional capabilities require explicit registration by their own code.
+Installed Python plugins are trusted local code with OSPy's process privileges. MCP does not automatically export all functions, settings, files or CLI commands. The common snapshot tool returns health even if the running plugin has no provider contract or its provider fails. Its `provider` field is `null` when unavailable and `provider_status` is `not_supported`, `error` or `ok`. Additional capabilities require explicit registration by their own code. UPS Monitor 1.0.6 provides `ups_adj__status`, a read-only cached mains and countdown report (not battery measurements).
 
 The recommended hook is `mcp_register`, discovered on running plugins during discovery or a call, even when MCP starts after the provider:
 

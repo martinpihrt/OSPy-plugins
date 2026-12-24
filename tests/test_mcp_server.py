@@ -42,6 +42,17 @@ except ImportError:
     HAVE_MCP = False
 
 
+class DependencyCursorTests(unittest.TestCase):
+    def test_wait_cursor_is_reserved_for_active_install(self):
+        css = (PLUGIN / 'static' / 'mcp_server.css').read_text(encoding='utf-8')
+        script = (PLUGIN / 'static' / 'mcp_server.js').read_text(encoding='utf-8')
+        page = (PLUGIN / 'templates' / 'mcp_server.html').read_text(encoding='utf-8')
+        self.assertIn('button:disabled { opacity: .6; cursor: not-allowed; }', css)
+        self.assertIn('#mcpInstallForm[aria-busy=true] #mcpInstallButton:disabled { cursor: wait; }', css)
+        self.assertIn("aria-busy=\"$('true' if job['active'] else 'false')\"", page)
+        self.assertIn("form.setAttribute('aria-busy', 'false')", script)
+
+
 class StoreTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -138,6 +149,38 @@ class CoreControlTests(unittest.TestCase):
         self.adapter.stations = Mock()
         self.adapter.stations.count.return_value = 4
         self.adapter.log = Mock()
+
+    def test_plugin_snapshot_health_without_provider(self):
+        health = {'supported': True, 'status': 'ok'}
+        plugins = Mock()
+        plugins.running.return_value = ['ups_adj']
+        plugins.plugin_manifest.return_value = {}
+        plugins.plugin_health.return_value = health
+        with patch.dict(sys.modules, {'plugins': plugins}):
+            result = self.adapter.plugin_snapshot('ups_adj')
+        self.assertEqual(result, {'health': health, 'provider': None,
+                                  'provider_status': 'not_supported'})
+        plugins.plugin_provider_snapshot.assert_not_called()
+
+    def test_plugin_snapshot_provider_success_and_failure_preserve_health(self):
+        health = {'status': 'ok'}
+        snapshot = {'value': 12}
+        plugins = Mock()
+        plugins.running.return_value = ['sensor']
+        plugins.plugin_manifest.return_value = {'provider': {'contract': 'ospy.provider.v1'}}
+        plugins.plugin_health.return_value = health
+        plugins.plugin_provider_snapshot.return_value = snapshot
+        with patch.dict(sys.modules, {'plugins': plugins}):
+            result = self.adapter.plugin_snapshot('sensor')
+            self.assertEqual(result, {'health': health, 'provider': snapshot,
+                                      'provider_status': 'ok'})
+            plugins.plugin_provider_snapshot.side_effect = RuntimeError('private diagnostic')
+            result = self.adapter.plugin_snapshot('sensor')
+            self.assertEqual(result, {'health': health, 'provider': None,
+                                      'provider_status': 'error'})
+            self.assertNotIn('private diagnostic', str(result))
+            with self.assertRaisesRegex(registry.ToolError, 'invalid_parameters'):
+                self.adapter.plugin_snapshot('stopped')
 
     def test_station_stop_cancels_pending_and_finishes_only_target(self):
         target = {'station': 1}

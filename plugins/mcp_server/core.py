@@ -136,8 +136,17 @@ class Core:
         import plugins
         if plugin not in plugins.running():
             raise ToolError('invalid_parameters')
-        return {'health': plugins.plugin_health(plugin),
-                'provider': plugins.plugin_provider_snapshot(plugin)}
+        result = {'health': plugins.plugin_health(plugin),
+                  'provider': None, 'provider_status': 'not_supported'}
+        # Health is independent of the optional provider contract. A provider
+        # failure must not discard a valid health report or expose exceptions.
+        if plugins.plugin_manifest(plugin).get('provider', {}).get('contract') == 'ospy.provider.v1':
+            try:
+                result['provider'] = plugins.plugin_provider_snapshot(plugin)
+                result['provider_status'] = 'ok'
+            except Exception:
+                result['provider_status'] = 'error'
+        return result
 
     def system(self):
         from ospy import version
@@ -172,7 +181,7 @@ class Core:
         add('sensors', 'Read sensor values using the OSPy sensor serializer.', self.api._sensor_snapshot)
         add('settings', 'Read supported non-secret OSPy settings.', self.settings)
         add('plugins', 'Read installed plugin versions and running state.', self.plugins)
-        add('plugin_snapshot', 'Read health and explicit provider data of a running plugin.', self.plugin_snapshot,
+        add('plugin_snapshot', 'Read health and optional provider data of a running plugin.', self.plugin_snapshot,
             {'plugin': {'type': 'string', 'pattern': '^[a-z][a-z0-9_]{0,63}$'}}, ('plugin',))
         add('system', 'Read OSPy, MCP plugin and Python versions.', self.system)
         add('diagnostics', 'Read core component health.', self.diagnostics)

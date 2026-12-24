@@ -68,7 +68,7 @@ This table is generated from the `name`, `version` and `description` fields in e
 | [**Label Maker**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-labelmaker) | `1.0.0` | Generates EAN13 barcodes and configurable QR code images. |
 | [**LCD Display**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-lcd-display) | `1.0.2` | Displays OSPy status information on a 16x2 HD44780 LCD through a PCF8574 I2C expander. |
 | [**Linux System Updater**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-linux-system-updater) | `1.0.0` | Checks and installs Debian Linux package updates on a schedule with live status, exclusions, SSL e-mail notices and optional reboot verification. |
-| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.1.0` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
+| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.1.1` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
 | [**Modbus Stations**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-modbus-stations) | `1.0.0` | Controls OSPy station outputs through Modbus RTU serial relay boards. |
 | [**Monthly Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-monthly-water-level) | `1.0.1` | Applies a configurable irrigation percentage adjustment for each calendar month. |
 | [**MQTT**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mqtt) | `1.0.1` | Shared MQTT client, status publishing and remote OSPy control. |
@@ -97,7 +97,7 @@ This table is generated from the `name`, `version` and `description` fields in e
 | [**Telegram Bot**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-telegram-bot) | `1.0.1` | Sends Telegram notifications and accepts a limited set of OSPy control commands from subscribed chats. |
 | [**Temperature Switch**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-temperature-switch) | `1.0.0` | Starts and stops OSPy programs from configured temperature sources and hysteresis limits. |
 | [**Thermostat**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-thermostat) | `1.1.5` | Controls up to 20 OSPy programs from temperature sources, hysteresis limits, operating windows and a heating-water condition. |
-| [**UPS Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ups-adj) | `1.0.5` | Monitors mains power and can notify, shut down OSPy and switch off a UPS after a sustained outage. |
+| [**UPS Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ups-adj) | `1.0.6` | Monitors mains power and can notify, shut down OSPy and switch off a UPS after a sustained outage. |
 | [**Usage Statistics**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-usage-statistics) | `1.0.1` | Downloads and displays anonymized public OSPy usage statistics. |
 | [**Venetian Blind**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-venetian-blind) | `1.2.8` | Controls configured Shelly or compatible blinds, including tilt positions, automation rules and mobile actions. |
 | [**Voice Notification**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-voice-notification) | `1.0.0` | Plays scheduled voice announcements before configured OSPy program and station events. |

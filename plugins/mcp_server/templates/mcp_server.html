@@ -4,8 +4,8 @@ $var page: plugins
 $code:
     job = state.get('installation', {'message': _('No dependency installation has been started.'), 'active': False, 'output': []})
 
-<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.0">
-<script src="/plugins/mcp_server/static/mcp_server.js?v=1.1.0" defer></script>
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.1">
+<script src="/plugins/mcp_server/static/mcp_server.js?v=1.1.1" defer></script>
 <div id="mcpServer" data-status-url="$plugins.plugin_url('mcp_server.status_json')" data-ready-text="$_('Ready')" data-install-text="$_('Install dependencies')" data-installing-text="$_('Installing dependencies')" data-failed-text="$_('Live status could not be loaded. Check the connection or sign in again.')">
     <div class="title">$_('MCP Server')</div>
     <div class="mcpActions"><a class="button upload mcpHelp" href="$plugins.plugin_url('mcp_server.help_page')">$_('Help')</a><a class="button refresh" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Refresh')</a></div>
@@ -23,7 +23,7 @@ $code:
         <p id="mcpMissingList">$(', '.join(missing) if missing else _('Ready'))</p>
         <p>$_('Install required packages into the Python environment running OSPy. Stop the MCP listener first. This page stays open and displays installation progress below.')</p>
         <small>$_('For externally managed system Python, run the OSPy installer and choose Prepare or repair the existing OSPy virtual environment. Return here afterward to install plugin dependencies, then restart OSPy.')</small>
-        <form id="mcpInstallForm" action="$plugins.plugin_url('mcp_server.settings_page')" data-install-url="$plugins.plugin_url('mcp_server.install_json')" method="post">
+        <form id="mcpInstallForm" action="$plugins.plugin_url('mcp_server.settings_page')" data-install-url="$plugins.plugin_url('mcp_server.install_json')" method="post" aria-busy="$('true' if job['active'] else 'false')">
             $:csrf_input()
             <input type="hidden" name="action" value="install">
             <div class="mcpActions"><button id="mcpInstallButton" class="button execute" type="submit" $:('disabled' if job['active'] or not missing or state.get('listener_present') else '')>$_('Install dependencies')</button></div>

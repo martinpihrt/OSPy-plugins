@@ -388,6 +388,47 @@ def health():
     }
 
 
+def mcp_status():
+    """Return bounded, machine-readable cached UPS data without accessing GPIO."""
+    with health_lock:
+        state = dict(health_state)
+    worker = ups_sender
+    worker_running = worker is not None and worker.is_alive()
+    monitoring = bool(ups_options['ups'])
+    last_check = state['last_check'] or None
+    elapsed = time.time() - last_check if last_check is not None else None
+    age = int(elapsed) if elapsed is not None and elapsed >= 0 else None
+    error = bool(state['last_error'] and state['last_error'] >= (last_check or 0))
+    # Avoid reporting stale or unobserved values as a healthy power line.
+    valid = (worker_running and monitoring and not error and age is not None
+             and elapsed <= 30 and isinstance(state['power_fault'], bool))
+    fault = state['power_fault'] if valid else None
+    countdown = worker.status.get('countdown_remaining') if fault is True else None
+    return {
+        'worker_running': worker_running,
+        'monitoring_enabled': monitoring,
+        'automatic_shutdown_enabled': automatic_shutdown_enabled(),
+        'power_fault': fault,
+        'power_line': 'fault' if fault is True else 'ok' if fault is False else 'unknown',
+        'shutdown_countdown_seconds': countdown,
+        'shutdown_delay_minutes': int(ups_options['time']),
+        'last_check_unix': last_check,
+        'last_check_age_seconds': age,
+        'measurement_valid': valid,
+        'measurement_error': error,
+    }
+
+
+def mcp_register(register):
+    """Expose only explicitly registered read-only information to MCP clients."""
+    register(name='status',
+             description='Read cached UPS mains state, monitoring and shutdown countdown; '
+                         'unknown means no fresh valid measurement. Does not measure battery charge.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')
+
+
 def mobile_status():
     result = health()
     return {

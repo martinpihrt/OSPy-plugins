@@ -2,6 +2,8 @@ import ast
 import json
 import unittest
 from pathlib import Path
+from threading import Lock
+from types import SimpleNamespace
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +31,64 @@ def _call_name(call):
 
 
 class UPSMonitorTests(unittest.TestCase):
+    def _mcp_namespace(self):
+        tree = _source_tree()
+        module = ast.Module(body=[_function(tree, name) for name in (
+            'automatic_shutdown_enabled', 'mcp_status', 'mcp_register')], type_ignores=[])
+        ast.fix_missing_locations(module)
+        namespace = {
+            'time': SimpleNamespace(time=lambda: 1000),
+            'health_lock': Lock(),
+            'health_state': {'last_check': 998, 'last_error': 0, 'power_fault': False},
+            'ups_options': {'ups': True, 'time': 60, 'shutdown_enabled': True},
+            'ups_sender': SimpleNamespace(is_alive=lambda: True, status={'countdown_remaining': 123}),
+        }
+        exec(compile(module, str(SOURCE_PATH), 'exec'), namespace)
+        return namespace
+
+    def test_mcp_registration_and_cached_mains_status(self):
+        ns = self._mcp_namespace()
+        entries = []
+        ns['mcp_register'](lambda **kwargs: entries.append(kwargs))
+        self.assertEqual(len(entries), 1)
+        entry = entries[0]
+        self.assertEqual(entry['name'], 'status')
+        self.assertEqual(entry['permission'], 'read')
+        self.assertFalse(entry['schema']['additionalProperties'])
+        result = entry['handler']()
+        self.assertEqual(result['power_line'], 'ok')
+        self.assertIs(result['power_fault'], False)
+        self.assertIsNone(result['shutdown_countdown_seconds'])
+        ns['health_state']['power_fault'] = True
+        result = entry['handler']()
+        self.assertEqual(result['power_line'], 'fault')
+        self.assertEqual(result['shutdown_countdown_seconds'], 123)
+        self.assertEqual(result['last_check_age_seconds'], 2)
+        self.assertEqual(result['shutdown_delay_minutes'], 60)
+        json.dumps(result, allow_nan=False)
+
+    def test_mcp_never_claims_mains_ok_when_unobserved_or_stale(self):
+        for case in ('no_check', 'stale', 'future_check', 'error', 'disabled', 'stopped'):
+            with self.subTest(case=case):
+                ns = self._mcp_namespace()
+                if case == 'no_check':
+                    ns['health_state']['last_check'] = 0
+                elif case == 'stale':
+                    ns['health_state']['last_check'] = 900
+                elif case == 'future_check':
+                    ns['health_state']['last_check'] = 1010
+                elif case == 'error':
+                    ns['health_state']['last_error'] = 999
+                elif case == 'disabled':
+                    ns['ups_options']['ups'] = False
+                else:
+                    ns['ups_sender'] = None
+                result = ns['mcp_status']()
+                self.assertFalse(result['measurement_valid'])
+                self.assertIsNone(result['power_fault'])
+                self.assertEqual(result['power_line'], 'unknown')
+                self.assertIsNone(result['shutdown_countdown_seconds'])
+
     def test_shutdown_setting_is_backward_compatible_and_exposed_as_switch(self):
         tree = _source_tree()
         helper = _function(tree, 'automatic_shutdown_enabled')
@@ -80,7 +140,7 @@ class UPSMonitorTests(unittest.TestCase):
         self.assertIn('without shutting down OSPy', readme)
 
         manifest = json.loads((PLUGIN / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.0.5')
+        self.assertEqual(manifest['version'], '1.0.6')
 
 
 if __name__ == '__main__':

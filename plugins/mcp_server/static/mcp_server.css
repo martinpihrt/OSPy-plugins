@@ -34,7 +34,9 @@
 #mcpServer .mcpScroll { overflow-x: auto; }
 #mcpServer .mcpScroll table { width: 100%; border-collapse: collapse; }
 #mcpServer .mcpScroll th, #mcpServer .mcpScroll td { padding: 7px; border-bottom: 1px solid #d8dde5; text-align: left; text-transform: none; }
-#mcpServer button:disabled { opacity: .6; cursor: wait; }
+#mcpServer button:enabled { cursor: pointer; }
+#mcpServer button:disabled { opacity: .6; cursor: not-allowed; }
+#mcpServer #mcpInstallForm[aria-busy=true] #mcpInstallButton:disabled { cursor: wait; }
 #mcpServer .mcpInstallMessage { color: #17233d; font-weight: bold; overflow-wrap: anywhere; }
 @media (max-width: 700px) {
   #mcpServer .mcpOptions, #mcpServer .mcpOptions tbody, #mcpServer .mcpOptions tr, #mcpServer .mcpOptions td { display: block; box-sizing: border-box; width: 100%; }
