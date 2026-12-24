@@ -1,6 +1,6 @@
 # MCP Server for OSPy
 
-Plugin version: **1.0.3**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
+Plugin version: **1.0.4**. This standard OSPy plugin provides selected Model Context Protocol tools over Streamable HTTP / JSON-RPC on a separate TCP listener. Defaults: disabled, `127.0.0.1:8765`, endpoint `/mcp`. It uses the official Python MCP SDK 1.x, Uvicorn, a registered worker thread and its own asyncio event loop. Its administrator page uses OSPy's authentication, CSRF protection, templates and active theme, and server status is displayed in the footer.
 
 ## Requirements and installation
 
@@ -17,6 +17,8 @@ On Raspberry Pi OS with an externally managed system Python, run the current OSP
 ```
 
 Adjust the paths to the actual installation. Confirm that the service uses Python 3.11.2 or newer; installing packages into another environment will not supply dependencies to that service.
+
+The help page provides Back buttons at its top and bottom; both return to MCP settings.
 
 ## Administrator page
 
@@ -175,12 +177,12 @@ From the plugin repository:
 
 ```sh
 python -m pip install -r plugins/mcp_server/requirements.txt
-python -m unittest tests.test_mcp_server tests.test_mcp_dependencies -v
+python -m unittest tests.test_mcp_server tests.test_mcp_dependencies tests.test_mcp_integration -v
 python tools/generate_plugin_table.py --check
 python -m unittest discover -s tests -v
 ```
 
-From the core repository, set `OSPY_PLUGIN_ROOTS` to the official plugin source directory, install the same requirements and run `python -m unittest tests.test_mcp_runonce tests.test_mcp_plugin tests.test_scheduler tests.test_api_v1 -v`, followed by the complete core suite. Automated control/installation tests use isolated data and mocks, never physical irrigation or system package updates.
+The plugin repository owns all MCP plugin integration tests. `tests/test_mcp_integration.py` runs `tests/mcp_integration_cases.py` in an isolated child process using `OSPY_CORE_ROOT`, or the sibling `OSPy` checkout by default. This prevents core global fixtures from affecting independent plugin tests. The supported master baseline verifies that station starts fail closed when safety-aware Run-Once is absent; the updated core exercises native safety behavior. Core Run-Once, scheduler and backup implementation tests remain in the core repository. Automated control/installation tests use isolated data and mocks, never physical irrigation or system package updates.
 
 The initial local Python 3.13 verification on Windows passed 519 core tests with two POSIX-shell checks skipped, and all 244 plugin tests. Actual HTTP/SDK tests cover authentication, discovery, permissions/revocation, validation, port recovery and stop operations. Core integration tests cover lifecycle, templates/escaping, administrator/CSRF checks, adapters, persistence and Run-Once safety. Codex CLI 0.180.0-alpha.5.1 accepted the documented TOML in an isolated profile. Target-user Codex calls, Raspberry Pi, physical outputs and production HTTPS/VPN/Cloudflare/Nginx acceptance require the deployment checks above.
 

@@ -2,6 +2,9 @@
 
 December 24 2026
 ----------------
+(Martin Pihrt) - MCP Server v1.0.4<br/>
+Added standard Back buttons at the top and bottom of the detailed help page, both linking directly to MCP settings. Moved the complete MCP plugin integration suite from the core repository into plugin-owned isolated test cases, covering supported old-core fail-closed behavior and current safety-aware control.
+
 (Martin Pihrt) - MCP Server v1.0.3<br/>
 Added the standard Show in footer switch and Home button linking to MCP settings. Footer visibility persists, updates immediately and stays hidden across subsequent status changes. Changing only this display setting preserves the listener. Existing installations keep the footer enabled by default. Reused existing translated UI strings and added core integration regression coverage.
 

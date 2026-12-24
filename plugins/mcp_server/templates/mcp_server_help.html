@@ -2,6 +2,7 @@ $def with()
 $var title: $_('MCP Server - help')
 $var page: plugins
 <div class="helpPage">
+    <p><a class="button cancel" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Back')</a></p>
     <h3>$_('MCP Server')</h3>
     <p>$_('The administrator page follows the Linux System Updater layout: blue bordered panels, status cards and accessible switches. The standard package header displays the plugin version. Client creation, token actions and saved settings return to this page. Dependency installation keeps the page open and displays live output below its button.')</p>
     <h4>$_('Purpose and requirements')</h4>
@@ -88,4 +89,5 @@ codex mcp list</pre>
     <p>$_('Local verification uses isolated OSPy data, simulated outputs/installers and a real local HTTP listener with the official MCP SDK client. The documented TOML was accepted by the installed Codex CLI. Target-user Codex calls, Raspberry Pi, physical outputs and production HTTPS/VPN/Cloudflare/Nginx acceptance require the deployment checks above. The README contains developer commands and recorded local test results.')</p>
     <p>$_('Running plugins can implement mcp_register to declare named synchronous tools with descriptions, JSON parameter schemas and read/control/configure permissions. UPS Monitor, Network Ping Monitor, RS485 and CLI Control may declare their own bounded capabilities. General settings and arbitrary functions are not exported automatically.')</p>
     <p>$_('Handlers must be short, return bounded non-secret results and label changing operations with the correct permission. Long operations should start their own registered background job. Stopped or replaced owner modules are hidden/rejected; restart registers fresh handlers. The README contains the registration example and register_tool/unregister_tools interface.')</p>
+    <p><a class="button cancel" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Back')</a></p>
 </div>

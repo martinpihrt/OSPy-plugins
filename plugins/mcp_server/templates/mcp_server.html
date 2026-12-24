@@ -4,8 +4,8 @@ $var page: plugins
 $code:
     job = state.get('installation', {'message': _('No dependency installation has been started.'), 'active': False, 'output': []})
 
-<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.0.3">
-<script src="/plugins/mcp_server/static/mcp_server.js?v=1.0.3" defer></script>
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.0.4">
+<script src="/plugins/mcp_server/static/mcp_server.js?v=1.0.4" defer></script>
 <div id="mcpServer" data-status-url="$plugins.plugin_url('mcp_server.status_json')" data-ready-text="$_('Ready')" data-install-text="$_('Install dependencies')" data-installing-text="$_('Installing dependencies')" data-failed-text="$_('Live status could not be loaded. Check the connection or sign in again.')">
     <div class="title">$_('MCP Server')</div>
     <div class="mcpActions"><a class="button upload mcpHelp" href="$plugins.plugin_url('mcp_server.help_page')">$_('Help')</a><a class="button refresh" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Refresh')</a></div>
