@@ -251,6 +251,62 @@ class OAuthProtocolTests(unittest.TestCase):
 
         asyncio.run(run())
 
+    def test_registration_without_scope_exposes_choices_but_consent_defaults_to_read(self):
+        async def run(client, provider):
+            registration = await client.post('/register', json=dict(
+                client_name='Registration scope regression',
+                redirect_uris=['https://chatgpt.example/callback'],
+                token_endpoint_auth_method='none',
+                grant_types=['authorization_code', 'refresh_token'], response_types=['code']))
+            self.assertEqual(registration.status_code, 201, registration.text)
+            registered = registration.json()
+            self.assertEqual(set(registered['scope'].split()), {'read', 'control', 'configure'})
+            self.assertEqual(self.store.grants(), [])
+            verifier = 'registration-defaults-' + 'x' * 50
+            challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
+            params = dict(client_id=registered['client_id'], redirect_uri=registered['redirect_uris'][0],
+                          response_type='code', scope=registered['scope'], state='client-state',
+                          resource=self.store.resource, code_challenge=challenge, code_challenge_method='S256')
+            for approved in (['read'], ['read', 'control']):
+                response = await client.get('/authorize', params=params)
+                self.assertEqual(response.status_code, 302, response.text)
+                identifier = parse_qs(urlsplit(response.headers['location']).query)['request'][0]
+                choices = self.store.consent_options(self.store.pending(identifier), 'admin')
+                self.assertEqual(set(choices['scopes']), {'read', 'control', 'configure'})
+                self.assertEqual(choices['selected'], ['read'])
+                _, code = self.store.approve(identifier, 'admin', approved, True)
+                response = await client.post('/token', data=dict(grant_type='authorization_code',
+                    client_id=registered['client_id'], code=code, redirect_uri=params['redirect_uri'],
+                    code_verifier=verifier, resource=self.store.resource))
+                self.assertEqual(response.status_code, 200, response.text)
+                token = response.json()
+                self.assertEqual(set(token['scope'].split()), set(approved))
+                self.assertEqual(set(self.store.access(token['access_token'])['permissions']), set(approved))
+        self.run_async(run)
+
+    def test_explicit_read_registration_and_authorization_stay_read_only(self):
+        async def run(client, provider):
+            response = await client.post('/register', json=dict(client_name='Explicit read client',
+                redirect_uris=['https://chatgpt.example/callback'], token_endpoint_auth_method='none',
+                grant_types=['authorization_code', 'refresh_token'], response_types=['code'], scope='read'))
+            self.assertEqual(response.status_code, 201, response.text)
+            registered = response.json()
+            self.assertEqual(registered['scope'], 'read')
+            params = dict(client_id=registered['client_id'], redirect_uri=registered['redirect_uris'][0],
+                          response_type='code', scope='read', state='client-state', resource=self.store.resource,
+                          code_challenge='a' * 43, code_challenge_method='S256')
+            response = await client.get('/authorize', params=params)
+            self.assertEqual(response.status_code, 302, response.text)
+            identifier = parse_qs(urlsplit(response.headers['location']).query)['request'][0]
+            self.assertEqual(self.store.consent_options(self.store.pending(identifier), 'admin')['scopes'], ['read'])
+            with self.assertRaises(oauth.OAuthFailure):
+                self.store.approve(identifier, 'admin', ['read', 'control'], True)
+            response = await client.get('/authorize', params=dict(params, scope='read control'))
+            self.assertEqual(parse_qs(urlsplit(response.headers['location']).query)['error'], ['invalid_scope'])
+            self.assertEqual(self.store.grants(), [])
+        self.run_async(run)
+
+
     def test_registration_pkce_resource_redirect_and_refresh_protocol(self):
         async def run(client, provider):
             metadata = (

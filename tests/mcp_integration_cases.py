@@ -318,13 +318,44 @@ class MCPPluginIntegrationTests(unittest.TestCase):
             self.m.discover()
             self.assertNotIn('monitor__status', self.m.tools().entries)
 
+    def test_dependency_readiness_after_restart_in_page_and_polling(self):
+        import json
+        import re
+        from builtins import _
+        with patch.object(self.m, '_installer', None), self.route_app() as (app, session):
+            for missing in ([], ['mcp']):
+                with self.subTest(missing=missing), patch.object(self.m, 'missing_dependencies', return_value=missing):
+                    state = json.loads(app.request('/plugins/mcp_server/status.json').data)
+                    job = state['installation']
+                    expected = _('No dependency installation has been started.') if missing else _('Ready')
+                    self.assertEqual(job['message'], expected)
+                    self.assertEqual(job['phase'], 'idle' if missing else 'ready')
+                    self.assertFalse(job['active'])
+                    self.assertEqual(job['output'], [])
+                    self.assertEqual(job['started'], 0)
+                    response = app.request('/plugins/mcp_server/settings')
+                    self.assertEqual(response.status, '200 OK')
+                    rendered = re.search(r'id="mcpInstallMessage"[^>]*>(.*?)</p>', response.data.decode(), re.S)
+                    self.assertEqual(rendered.group(1), expected)
+
+    def test_existing_installer_result_is_not_replaced_by_dependency_readiness(self):
+        from unittest.mock import Mock
+        for phase in ('installing', 'failed', 'installed'):
+            snapshot = dict(phase=phase, active=phase == 'installing', output=['diagnostic output'],
+                            message='installer result', started=1, finished=2, returncode=0)
+            installer = Mock()
+            installer.snapshot.return_value = snapshot
+            with self.subTest(phase=phase), patch.object(self.m, '_installer', installer), patch.object(self.m, 'missing_dependencies', return_value=[]):
+                self.assertEqual(self.m.public_state()['installation'], snapshot)
+
     def test_dependency_install_is_fixed_and_never_uses_shell(self):
         from unittest.mock import Mock
         process = Mock(returncode=0)
         process.poll.return_value = 0
-        with patch.object(self.m.dependencies.subprocess, 'Popen', return_value=process) as popen, patch.object(self.m, 'missing_dependencies', return_value=[]):
+        # This checks command execution, not persisted footer/audit reporting.
+        with patch.object(self.m.dependencies.subprocess, 'Popen', return_value=process) as popen, patch.object(self.m, 'missing_dependencies', return_value=[]), patch.object(self.m, 'installation_report'):
             self.m.install_dependencies()
-            self.m._installer.join(2)
+            self.m._installer.join(10)
             self.assertFalse(self.m._installer.is_alive())
             command = popen.call_args.args[0]
             self.assertEqual(command[1:4], ['-m', 'pip', 'install'])

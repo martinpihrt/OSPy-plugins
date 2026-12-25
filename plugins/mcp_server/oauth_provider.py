@@ -247,7 +247,9 @@ def build_oauth_app(provider, hosts, origins):
         client_registration_options=ClientRegistrationOptions(
             enabled=True,
             valid_scopes=["read", "control", "configure"],
-            default_scopes=["read"],
+            # Registration lists client capabilities, not granted token rights.
+            # Consent still defaults to read and caps every issued token.
+            default_scopes=["read", "control", "configure"],
         ),
         revocation_options=RevocationOptions(enabled=True),
     )

@@ -2,7 +2,7 @@ $def with(settings, clients, audit, state, message, missing, version, oauth=None
 $var title: $_('MCP Server')
 $var page: plugins
 $code:
-    job = state.get('installation', {'message': _('No dependency installation has been started.'), 'active': False, 'output': []})
+    job = state.get('installation', {'message': _('No dependency installation has been started.') if missing else _('Ready'), 'active': False, 'output': []})
 
 <link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.4">
 <script src="/plugins/mcp_server/static/mcp_server.js?v=1.1.4" defer></script>
