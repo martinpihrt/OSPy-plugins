@@ -23,7 +23,7 @@ from .dependencies import DependencyInstaller
 NAME = 'MCP Server'
 MENU = _('Package: MCP Server')
 LINK = 'settings_page'
-VERSION = '1.1.8'
+VERSION = '1.1.9'
 REQUIREMENTS = ('mcp>=1.30,<2', 'uvicorn>=0.35,<1', 'jsonschema>=4.23,<5')
 plugin_options = PluginOptions(NAME, {
     'enabled': False, 'use_footer': True, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
@@ -379,13 +379,15 @@ class settings_page(AdminPage):
             elif action in ('revoke', 'rotate', 'permissions', 'delete'):
                 store().update(q.get('client', ''), action,
                     [p for p in ('read', 'control', 'configure') if q.get(p) == 'on'])
-            elif action in ('oauth_revoke', 'oauth_delete_client', 'oauth_permissions'):
+            elif action in ('oauth_revoke', 'oauth_delete_grant', 'oauth_delete_client', 'oauth_permissions'):
                 provider = get_oauth_provider()
                 from .oauth_ui import current_admin
                 if provider is None or not current_admin():
                     raise ValueError('oauth_unavailable')
                 if action == 'oauth_revoke':
                     provider.store.revoke(q.get('grant', ''))
+                elif action == 'oauth_delete_grant':
+                    provider.store.delete_grant(q.get('grant', ''))
                 elif action == 'oauth_permissions':
                     provider.store.request_permissions(q.get('grant', ''),
                         [p for p in ('read', 'control', 'configure') if q.get(p) == 'on'])

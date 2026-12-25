@@ -180,6 +180,64 @@ class OAuthStoreTests(unittest.TestCase):
         self.assertIsNone(self.store.grants()[0]['requested_scopes'])
         self.assertEqual(len(self.store.clients()), 1)
 
+    def test_delete_one_connection_preserves_other_grants_client_and_fixed_tokens(self):
+        self.base.create('Untouched fixed client', ['read'])
+        fixed_before = self.base.clients()
+        survivor = self.store.exchange_code(self.client['client_id'], self.grant(['read', 'control']))
+        survivor_id = self.store.access(survivor['access_token'])['grant_id']
+        for state in ('enabled', 'revoked', 'reauthorizing'):
+            with self.subTest(state=state):
+                target = self.store.exchange_code(self.client['client_id'], self.grant())
+                target_id = self.store.access(target['access_token'])['grant_id']
+                if state == 'revoked':
+                    self.store.revoke(target_id)
+                elif state == 'reauthorizing':
+                    self.store.request_permissions(target_id, ['read', 'control'])
+                self.store.delete_grant(target_id)
+                self.assertNotIn(target_id, [g['id'] for g in self.store.grants()])
+                self.assertIsNone(self.store.access(target['access_token']))
+                self.assertIsNone(self.store.refresh(self.client['client_id'], target['refresh_token']))
+                with self.assertRaises(oauth.OAuthFailure):
+                    self.store.exchange_refresh(self.client['client_id'], target['refresh_token'], ['read'])
+                with self.base.connect() as db:
+                    for table in ('oauth_access', 'oauth_refresh', 'oauth_reauthorize'):
+                        self.assertEqual(db.execute('SELECT count(*) FROM ' + table + ' WHERE grant_id=?', (target_id,)).fetchone()[0], 0)
+                self.assertEqual(self.store.access(survivor['access_token'])['grant_id'], survivor_id)
+                self.assertIsNotNone(self.store.refresh(self.client['client_id'], survivor['refresh_token']))
+                self.assertIsNotNone(self.store.client(self.client['client_id']))
+                self.assertEqual(self.base.clients(), fixed_before)
+        reloaded = oauth.OAuthStore(self.base, self.store.resource, lambda subject: self.owner)
+        self.assertEqual([g['id'] for g in reloaded.grants()], [survivor_id])
+
+    def test_deleted_connection_code_cannot_exchange_and_unused_client_gets_grace(self):
+        import time
+        code = self.grant()
+        grant_id = self.store.code(self.client['client_id'], code)['grant_id']
+        with self.base.connect() as db:
+            db.execute('UPDATE oauth_clients SET created=? WHERE id=?', (time.time() - 172800, self.client['client_id']))
+        self.store.delete_grant(grant_id)
+        self.assertEqual(self.store.grants(), [])
+        self.assertEqual([c['id'] for c in self.store.clients()], [self.client['client_id']])
+        with self.assertRaises(oauth.OAuthFailure):
+            self.store.exchange_code(self.client['client_id'], code)
+        for invalid in (None, '', "' OR 1=1 --", 'f' * 24):
+            with self.subTest(invalid=invalid), self.assertRaises(oauth.OAuthFailure):
+                self.store.delete_grant(invalid)
+        self.assertIsNotNone(self.store.client(self.client['client_id']))
+
+    def test_delete_connection_rolls_back_if_token_cleanup_fails(self):
+        import sqlite3
+        pair = self.store.exchange_code(self.client['client_id'], self.grant())
+        grant_id = self.store.access(pair['access_token'])['grant_id']
+        with self.base.connect() as db:
+            db.execute("CREATE TRIGGER reject_refresh_delete BEFORE DELETE ON oauth_refresh BEGIN SELECT RAISE(ABORT, 'test cleanup failure'); END")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.store.delete_grant(grant_id)
+        self.assertIsNotNone(self.store.access(pair['access_token']))
+        self.assertIsNotNone(self.store.refresh(self.client['client_id'], pair['refresh_token']))
+        self.assertIn(grant_id, [g['id'] for g in self.store.grants()])
+
+
     def test_existing_database_migrates_without_revoking_tokens(self):
         token = self.store.exchange_code(self.client['client_id'], self.grant())
         with self.base.connect() as db:

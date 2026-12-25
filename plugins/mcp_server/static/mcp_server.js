@@ -85,12 +85,21 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    root.addEventListener('submit', function (event) {
+        const action = event.submitter;
+        if (action && action.dataset.confirm && !window.confirm(action.dataset.confirm)) {
+            event.preventDefault();
+        }
+    });
+
     root.querySelectorAll('.mcpClient').forEach(function (row) {
         const token = row.querySelector('.mcpToken');
-        row.querySelector('.mcpReveal').addEventListener('click', function () {
+        const reveal = row.querySelector('.mcpReveal');
+        const copy = row.querySelector('.mcpCopy');
+        if (token && reveal) reveal.addEventListener('click', function () {
             token.type = token.type === 'password' ? 'text' : 'password';
         });
-        row.querySelector('.mcpCopy').addEventListener('click', async function () {
+        if (token && copy) copy.addEventListener('click', async function () {
             try { await navigator.clipboard.writeText(token.value); }
             catch (error) { token.type = 'text'; token.focus(); token.select(); }
         });

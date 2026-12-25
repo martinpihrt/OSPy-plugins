@@ -2,6 +2,9 @@
 
 December 25 2026
 ----------------
+- MCP Server v1.1.9<br/>
+Add per-connection OAuth deletion without deleting the registered client or unrelated grants. Distinguish Revoke access from Delete, match connections and registered clients by public client ID, summarize each client’s grants, confirm deletion and preserve administrator/CSRF checks. Prevent token-only JavaScript controls from breaking status polling on OAuth rows.
+
 - MCP Server v1.1.8<br/>
 Automatic OAuth registration without an explicit scope now advertises all supported client capabilities instead of returning read only. Consent still selects only Read by default, tokens contain only approved scopes, and explicitly read-only requests remain read only. Existing ChatGPT connections can retain their old requested scopes and need client-side refresh or a fresh registration.
 

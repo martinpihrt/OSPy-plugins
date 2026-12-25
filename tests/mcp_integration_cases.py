@@ -616,6 +616,53 @@ class MCPPluginIntegrationTests(unittest.TestCase):
             self.assertEqual(data['scopes'],['read'])
             self.assertIsNone(provider.store.pending(identifier))
 
+    def test_oauth_connection_delete_is_selective_admin_csrf_protected_and_identifiable(self):
+        from urllib.parse import urlencode
+        with self.oauth_context(), self.route_app() as (app, session):
+            session.visitor = 'mcp-admin'
+            provider = self.m.get_oauth_provider()
+            url = '/plugins/mcp_server/settings'
+            for revoked in (False, True):
+                with self.subTest(revoked=revoked):
+                    request, code = provider.store.approve(self.new_oauth_request(), 'mcp-admin', ['read'], True)
+                    client_id = request['client_id']
+                    try:
+                        target = provider.store.exchange_code(client_id, code)
+                        target_id = provider.store.access(target['access_token'])['grant_id']
+                        other_request = provider.store.begin(provider.store.client(client_id), dict(request, scopes=['read', 'control']))
+                        _, other_code = provider.store.approve(other_request, 'mcp-admin', ['read', 'control'], True)
+                        survivor = provider.store.exchange_code(client_id, other_code)
+                        if revoked:
+                            provider.store.revoke(target_id)
+                        body = app.request(url).data.decode('utf-8')
+                        self.assertIn('value="oauth_delete_grant"', body)
+                        self.assertIn('data-confirm=', body)
+                        self.assertGreaterEqual(body.count(client_id), 3)
+                        self.assertIn('control, read', body)
+                        form = dict(action='oauth_delete_grant', grant=target_id, csrf='wrong', configure='on')
+                        self.assertEqual(app.request(url, method='POST', data=urlencode(form)).status, '403 Forbidden')
+                        self.assertIn(target_id, [g['id'] for g in provider.store.grants()])
+                        form['csrf'] = 'route-csrf'
+                        session.category = 'user'
+                        # The outer plugin router may render its access-denied notice with 200.
+                        with patch.object(provider.store, 'delete_grant', wraps=provider.store.delete_grant) as delete:
+                            response = app.request(url, method='POST', data=urlencode(form))
+                            self.assertNotEqual(response.status, '303 See Other')
+                            delete.assert_not_called()
+                        self.assertIn(target_id, [g['id'] for g in provider.store.grants()])
+                        session.category = 'admin'
+                        self.assert_settings_redirect(app.request(url, method='POST', data=urlencode(form)))
+                        self.assertNotIn(target_id, [g['id'] for g in provider.store.grants()])
+                        self.assertIsNone(provider.store.access(target['access_token']))
+                        self.assertIsNone(provider.store.refresh(client_id, target['refresh_token']))
+                        self.assertEqual(provider.store.access(survivor['access_token'])['permissions'], ['control', 'read'])
+                        self.assertIsNotNone(provider.store.client(client_id))
+                        self.assertNotIn('name="grant" value="' + target_id + '"', app.request(url).data.decode())
+                    finally:
+                        session.category = 'admin'
+                        provider.store.delete_client(client_id)
+
+
     def test_oauth_permissions_edit_requires_fresh_consent(self):
         if importlib.util.find_spec('ospy.mcp_bridge') is None:
             self.skipTest('OAuth consent requires the companion OSPy update')

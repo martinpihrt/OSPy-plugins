@@ -43,6 +43,16 @@ except ImportError:
 
 
 class DependencyCursorTests(unittest.TestCase):
+    def test_oauth_rows_keep_polling_and_confirm_deletion(self):
+        import shutil
+        import subprocess
+        node = shutil.which('node')
+        if node is None:
+            self.skipTest('Node.js is required for the JavaScript DOM regression')
+        result = subprocess.run([node, str(Path(__file__).with_name('mcp_settings_dom.cjs')),
+                                 str(PLUGIN / 'static/mcp_server.js')], capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_wait_cursor_is_reserved_for_active_install(self):
         css = (PLUGIN / 'static' / 'mcp_server.css').read_text(encoding='utf-8')
         script = (PLUGIN / 'static' / 'mcp_server.js').read_text(encoding='utf-8')
