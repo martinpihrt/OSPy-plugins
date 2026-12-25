@@ -45,3 +45,5 @@
   #mcpServer .mcpDashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #mcpServer .mcpToggle { margin-bottom: 8px; }
 }
+.mcpOAuthIdentity { min-width: 0; overflow-wrap: anywhere; }
+.mcpOAuthSummary { display: block; margin-top: .25rem; }

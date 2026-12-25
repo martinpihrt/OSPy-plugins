@@ -491,6 +491,24 @@ class OAuthStore:
             db.execute("UPDATE oauth_grants SET enabled=0 WHERE id=?", (grant_id,))
             db.execute("DELETE FROM oauth_reauthorize WHERE grant_id=?", (grant_id,))
 
+    def delete_grant(self, grant_id):
+        """Remove one consent and token family without deleting its client."""
+        if not isinstance(grant_id, str) or not re.fullmatch(r"[a-f0-9]{24}", grant_id):
+            raise OAuthFailure("invalid_grant")
+        with self.lock, self.base.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            grant = db.execute("SELECT client FROM oauth_grants WHERE id=?", (grant_id,)).fetchone()
+            deleted = db.execute("DELETE FROM oauth_grants WHERE id=?", (grant_id,))
+            if deleted.rowcount != 1:
+                raise OAuthFailure("invalid_grant")
+            for table in ("oauth_access", "oauth_refresh", "oauth_reauthorize"):
+                db.execute("DELETE FROM " + table + " WHERE grant_id=?", (grant_id,))
+            if not db.execute("SELECT 1 FROM oauth_grants WHERE client=? LIMIT 1", (grant["client"],)).fetchone():
+                # Start the existing one-day unused-registration grace period.
+                db.execute("UPDATE oauth_clients SET created=? WHERE id=?", (time.time(), grant["client"]))
+            # Unused short-lived codes recheck the grant on exchange. Pending
+            # authorizations for this client still require a new explicit consent.
+
     def delete_client(self, client_id):
         with self.lock, self.base.connect() as db:
             db.execute("DELETE FROM oauth_clients WHERE id=?", (client_id,))
