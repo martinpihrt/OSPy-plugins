@@ -18,6 +18,7 @@ $var page: plugins
     <p>$_('Example manual installation into an OSPy service virtual environment; adjust the paths to the actual installation:')</p>
     <pre>/opt/OSPy/.venv/bin/python -m pip install -r /opt/OSPy/plugins/mcp_server/requirements.txt</pre>
     <p>$_('Installing into another Python environment does not supply dependencies to the service. Confirm Python 3.11.2 or newer and restart OSPy after installation. The page stays open during installation and displays the last 200 sanitized output lines, refreshed every second. Credentials in recognized formats and known OSPy tokens are redacted. Output is available only to administrators and remains in memory until OSPy restarts. A private temporary raw log is removed after installation. Review the displayed error for missing pip, environment permissions or externally managed Python. Installation is limited to five minutes and is cancelled when the plugin stops.')</p>
+    <p>$_('After restarting OSPy, Ready means all required dependencies are available.')</p>
     <h4>$_('Listener configuration')</h4>
     <ul>
         <li>$_('Show in footer'): $_('Show data from plugin in footer on home page.')</li>

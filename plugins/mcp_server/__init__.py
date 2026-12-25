@@ -23,7 +23,7 @@ from .dependencies import DependencyInstaller
 NAME = 'MCP Server'
 MENU = _('Package: MCP Server')
 LINK = 'settings_page'
-VERSION = '1.1.6'
+VERSION = '1.1.7'
 REQUIREMENTS = ('mcp>=1.30,<2', 'uvicorn>=0.35,<1', 'jsonschema>=4.23,<5')
 plugin_options = PluginOptions(NAME, {
     'enabled': False, 'use_footer': True, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
@@ -316,13 +316,14 @@ def install_dependencies():
 
 def public_state():
     result = health()
+    missing = missing_dependencies()
     result.update(message=state_text(result['details']['state']),
         listener='{}:{}/mcp'.format(plugin_options['bind'], plugin_options['port']),
-        client_count=len(store().clients()), missing=missing_dependencies(),
+        client_count=len(store().clients()), missing=missing,
         listener_present=_worker is not None,
         installation=_installer.snapshot() if _installer is not None else {
-            'phase': 'idle', 'active': False, 'output': [], 'started': 0, 'finished': 0,
-            'returncode': None, 'message': _('No dependency installation has been started.')})
+            'phase': 'idle' if missing else 'ready', 'active': False, 'output': [], 'started': 0, 'finished': 0,
+            'returncode': None, 'message': _('No dependency installation has been started.') if missing else _('Ready')})
     return result
 
 

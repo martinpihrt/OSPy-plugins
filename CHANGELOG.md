@@ -2,6 +2,9 @@
 
 December 25 2026
 ----------------
+- MCP Server v1.1.7<br/>
+After restart, show dependency readiness from the running Python environment instead of reporting that installation has never started. Preserve live installation progress, failures and the restart-required result until that process ends.
+
 - MCP Server v1.1.6<br/>
 Include explicitly registered cached read data in the existing generic plugin snapshot, independently of the optional provider contract. Existing clients exposing only core tools can read DS18B20 and other plugin values without relying on newly discovered command names. Read-only permissions, active-owner checks and independent diagnostic results remain enforced.
 
