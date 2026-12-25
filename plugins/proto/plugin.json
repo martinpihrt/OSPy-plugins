@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "proto",
   "name": "Proto",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Provides a minimal working example and starting point for developing OSPy plug-ins.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

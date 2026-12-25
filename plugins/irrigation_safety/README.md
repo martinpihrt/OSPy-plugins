@@ -27,6 +27,6 @@ Version 1.0.0 provides:
 
 If a confirmed fault occurs in Active protection, output shutdown is executed before e-mail or push delivery. A notification outage therefore cannot delay valve or pump shutdown.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `irrigation_safety__status` with the `read` permission and empty arguments `{}`. Protection mode, flow, pressure, tank level, active stations, expected flow range, bypass and incident states. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

@@ -3,7 +3,7 @@
   "id": "webcam",
   "name": "Webcam Monitor",
   "menu": "Package: Webcam Monitor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Captures and serves snapshots from a Linux USB webcam using fswebcam.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/webcam",

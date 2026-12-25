@@ -7,7 +7,6 @@ $var page: plugins
     <p>$_('The administrator page follows the Linux System Updater layout: blue bordered panels, status cards and accessible switches. The standard package header displays the plugin version. Client creation, token actions and saved settings return to this page. Dependency installation keeps the page open and displays live output below its button.')</p>
     <h4>$_('Purpose and requirements')</h4>
     <p>$_('Connect Codex and compatible native AI clients to OSPy using authenticated Streamable HTTP / JSON-RPC at /mcp. The listener runs on a separate registered thread and asyncio event loop, independently of the OSPy web server. Defaults: disabled, loopback address 127.0.0.1, port 8765, and read-only permissions for new clients.')</p>
-    <p>$_('Python 3.11.2 or newer is required. The baseline OSPy version is 3.0.376, but station control additionally requires the companion safety-aware Run-Once core update. Use ospy__system to check OSPy, plugin and Python versions and safe_run_once. The version number alone does not confirm that the required core update is installed.')</p>
     <h4>$_('Installation and first start')</h4>
     <ol>
         <li>$_('Back up OSPy and secure or disconnect physical valves before control tests. Install the plugin and companion core changes in the intended test installation.')</li>
@@ -68,9 +67,7 @@ codex mcp list</pre>
     <pre>read -rs -p 'OSPy MCP token: ' OSPY_MCP_TOKEN; echo
 export OSPY_MCP_TOKEN
 codex mcp list</pre>
-    <p>$_('Check /mcp in Codex and request ospy__system and ospy__status first, followed by stations, programs, sensors and logs. A configuration parser check alone does not verify connectivity to your endpoint. Other clients must support Streamable HTTP and a custom Bearer header; this plugin does not provide OAuth discovery.')</p>
     <h4>MCP</h4>
-    <p>$_('ospy__sensors returns JSON objects using the mobile API serializer: id, name, last_response_datetime and display.reading with value, unit and status. display.connected identifies connectivity; cached values do not prove a current measurement.')</p>
     <h4>$_('Clients, tokens and permissions')</h4>
     <p>$_('Each AI application should have a separate named client and token. Permissions are independent: configure does not automatically grant read or control. New clients default to read only. Administrators can show/copy tokens, change permissions, rotate tokens, revoke clients or delete them. Rotation invalidates the old token and enables the replacement.')</p>
     <ul>
@@ -85,7 +82,6 @@ codex mcp list</pre>
     <p>$_('The OSPy system backup includes a consistent verified SQLite snapshot of MCP clients, permissions and audit, and validates it before restoration. Protect the backup as credentials. Restoring an older backup also restores its saved token and revocation state; rotate or revoke credentials afterward if needed. Perform restore tests in a separate secured installation. Clipboard copying requires a secure browser context; otherwise the button reveals and selects the token for manual copying.')</p>
     <h4>$_('Discovery and parameter rules')</h4>
     <p>$_('The AI client obtains names, descriptions and parameter schemas through tools/list. Station and program indices start at zero. Unknown parameters, invalid types, fractional integer inputs and non-finite numbers are rejected before execution. Schedule reads cover at most 48 hours; schedule and log results accept up to 500 records. Requests are limited to 64 KiB and results to 1 MiB.')</p>
-    <p>$_('Read ospy__programs before program_update. A complete candidate is validated before persistence and active programs cannot be overwritten. settings_update supports only name, station_delay, max_usage, level_adjustment and scheduler_enabled. Token administration, unrestricted shell commands, arbitrary files and automatic export of other plugin settings are not remote tools.')</p>
     <h4>$_('Irrigation safety and stop behavior')</h4>
     <p>$_('Station requests use the native scheduler with safety-aware Run-Once. They retain scheduler/rain conditions, capacity, concurrency and master timing together with configured safety-plugin actions. MCP does not operate GPIO directly, enable scheduling automatically, switch manual mode or clear rain blocks. A station configured to ignore rain retains that existing policy.')</p>
     <p>$_('Start is rejected for unavailable/master/active stations, in manual mode, when safety conditions block it or when another Run-Once would be replaced. core_upgrade_required means the companion core API is absent. A queued result confirms acceptance only; the scheduler may delay or block the interval. Check actual physical output separately.')</p>
@@ -114,9 +110,5 @@ codex mcp list</pre>
     </ul>
     <h4>$_('Verification scope and plugin integrations')</h4>
     <p>$_('Local verification uses isolated OSPy data, simulated outputs/installers and a real local HTTP listener with the official MCP SDK client. The documented TOML was accepted by the installed Codex CLI. Target-user Codex calls, Raspberry Pi, physical outputs and production HTTPS/VPN/Cloudflare/Nginx acceptance require the deployment checks above. The README contains developer commands and recorded local test results.')</p>
-    <p>$_('Running plugins can implement mcp_register to declare named synchronous tools with descriptions, JSON parameter schemas and read/control/configure permissions. UPS Monitor, Network Ping Monitor, RS485 and CLI Control may declare their own bounded capabilities. General settings and arbitrary functions are not exported automatically.')</p>
-    <p>$_('Handlers must be short, return bounded non-secret results and label changing operations with the correct permission. Long operations should start their own registered background job. Stopped or replaced owner modules are hidden/rejected; restart registers fresh handlers. The README contains the registration example and register_tool/unregister_tools interface.')</p>
     <p><a class="button cancel" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Back')</a></p>
 </div>
-
-<p>$_('MCP Server'): <code>mcp_server__status {}</code> (<code>read</code>).</p>

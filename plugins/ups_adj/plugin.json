@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "ups_adj",
   "name": "UPS Monitor",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Monitors mains power and can notify, shut down OSPy and switch off a UPS after a sustained outage.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

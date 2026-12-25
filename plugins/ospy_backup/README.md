@@ -11,6 +11,6 @@ This extension creates a backup of data directories from all available installed
 
 The plug-in includes an OSPy `plugin.json` manifest and implements the common lifecycle and `health()` interfaces. Its former one-shot worker was removed because backups are created synchronously on request. Concurrent backup requests are rejected, and a stop request is checked between copied plug-in data directories. Diagnostics reports an active backup, the latest successful archive name and size, and the latest failure or cancellation. The latest successful archive is discovered from the plug-in data directory, so its status remains available after OSPy or the plug-in is restarted.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `ospy_backup__status` with the `read` permission and empty arguments `{}`. Backup-running state, last successful backup size and timestamp, and last failure timestamp; no archive contents or paths. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

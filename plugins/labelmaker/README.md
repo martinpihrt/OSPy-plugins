@@ -57,6 +57,6 @@ Plugin setup
 * Status:  
   Status window from the plugin.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `labelmaker__status` with the `read` permission and empty arguments `{}`. Last successful generation and code type, dependency-install state; no label contents or generated files. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

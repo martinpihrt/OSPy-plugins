@@ -43,6 +43,6 @@ reports the registered receiver count and last received signal.
 * signal('core_30_sec_tick')<br>
 * signal('air_temp_humi_plugin_update')<br>
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `signaling_examples__status` with the `read` permission and empty arguments `{}`. Last observed signal name and count of connected signal handlers. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

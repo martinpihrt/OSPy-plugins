@@ -3,7 +3,7 @@
   "id": "door_opening",
   "name": "Door Opening",
   "menu": "Package: Door Opening",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Activates a selected OSPy station for a bounded door or gate opening interval.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/door_opening",

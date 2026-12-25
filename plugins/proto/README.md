@@ -28,6 +28,6 @@ All *.md files in the docs directory will be visible in the help page.
 The README.md (if available) will be the first entry in the help page
 and might be used in the future as a description for plug-in browsing.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `proto__status` with the `read` permission and empty arguments `{}`. Example plugin worker availability and cached cycle counter. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

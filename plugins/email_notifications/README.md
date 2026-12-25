@@ -79,6 +79,6 @@ S1: 21.3 C
 S2: Kontakt spojený
 S3: 68 cm (100 %)
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `email_notifications__status` with the `read` permission and empty arguments `{}`. Mail worker availability and last delivery/error timestamps; no addresses, queued messages or SMTP credentials. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

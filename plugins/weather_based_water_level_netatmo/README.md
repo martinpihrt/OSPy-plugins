@@ -65,6 +65,6 @@ Plugin setup
 note:  
 if you set the minimum percent to 0%, the time switch stations set to 0. In the preview program on the main page, then it looks like the program is not working.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `weather_based_water_level_netatmo__status` with the `read` permission and empty arguments `{}`. Cached weather/Netatmo rain totals in mm, days used and water-adjustment percentage; no Netatmo credentials or request. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

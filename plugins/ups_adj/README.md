@@ -5,9 +5,6 @@ Tested in Python 3+
 
 The plug-in includes a `plugin.json` manifest and reports its worker, power-line input, automatic shutdown setting, countdown and delay, latest check and errors through the OSPy system health interface. The UPS shutdown output is returned low when the plug-in stops.
 
-## MCP access
-
-With MCP Server enabled, version 1.0.6 registers `ups_adj__status` with `read` permission and no parameters. It returns cached mains status (`ok`, `fault` or `unknown`), monitoring and worker state, automatic shutdown setting, countdown in seconds, configured delay in minutes, measurement validity and the age/time of the last check. Unobserved, disabled, failed or stale (older than 30 seconds) readings return `unknown` and no countdown. It neither reads GPIO directly nor changes outputs or configuration. The plug-in has no battery charge measurement. Refresh or reconnect the MCP client after updating to discover the new tool.
 
 UPS Uninterruptible Power Supply (Source)
 This plugin checked power line for system.  
@@ -53,6 +50,6 @@ The hardware should be connected as follows:
 
 Recommend using optocoupler between GPIO and UPS. Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-zavlazovani-zahrady). for more information.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `ups_adj__status` with the `read` permission and empty arguments `{}`. Mains state, shutdown countdown and monitoring/freshness state. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

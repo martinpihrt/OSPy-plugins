@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "sunrise_and_sunset",
   "name": "Astro Sunrise and Sunset",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Calculates astronomical dawn, sunrise, noon, sunset and dusk times for OSPy programs and mobile clients.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

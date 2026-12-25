@@ -2,6 +2,9 @@
 
 December 25 2026
 ----------------
+- Plugin help cleanup<br/>
+Removed technical MCP command listings from plugin help and READMEs. The complete reference remains in OSPy MCP_Server.md, linked from each plugin README. Patch versions were increased so the plugin updater delivers the corrected help; registered MCP tools and monitoring behavior are unchanged.
+
 - Read-only MCP integration for all 66 official plugins<br/>
 Added explicit cached read tools to every plugin, individual sensor availability, a dedicated six-channel DS18B20 command, credential-free telemetry fields, and a complete command reference. All affected plugin patch versions and browser asset keys were increased; existing control behavior is preserved.
 

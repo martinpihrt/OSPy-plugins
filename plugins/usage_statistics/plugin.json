@@ -3,7 +3,7 @@
   "id": "usage_statistics",
   "name": "Usage Statistics",
   "menu": "Package: Usage Statistics",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Downloads and displays anonymized public OSPy usage statistics.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/usage_statistics",

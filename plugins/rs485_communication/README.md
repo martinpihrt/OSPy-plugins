@@ -92,6 +92,6 @@ Frames, fixed-length reads and delimiter reads are bounded to 65,536 bytes and t
 
 Opening the USB serial port confirms OS/driver/permissions and serial configuration. It cannot prove RS485 A/B wiring or a slave response without transmitting a protocol-specific request. Protocol-specific tests belong in the dependent device plug-in.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `rs485_communication__status` with the `read` permission and empty arguments `{}`. Cached active port, serial transaction/byte counters, queue depths/completions/failures and last test/communication result. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

@@ -3,7 +3,7 @@
   "id": "ip_scanner",
   "name": "IP Scanner",
   "menu": "Package: IP Scanner",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Scans the local network for devices, names, MAC addresses and common web services.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/ip_scanner",

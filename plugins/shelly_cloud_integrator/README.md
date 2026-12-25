@@ -57,6 +57,6 @@ Shelly API:
 * https://shelly-api-docs.shelly.cloud/gen1/
 * https://shelly-api-docs.shelly.cloud/gen2/
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `shelly_cloud_integrator__status` with the `read` permission and empty arguments `{}`. All Shelly devices, temperatures including addon DS probes, humidity, power, energy, voltage, battery, inputs and outputs. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

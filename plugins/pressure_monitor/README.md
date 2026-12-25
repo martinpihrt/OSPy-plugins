@@ -52,6 +52,6 @@ The hardware should be connected as follows:
 
 Recommend using optocoupler between GPIO and sensor. Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-zavlazovani-zahrady). for more information.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `pressure_monitor__status` with the `read` permission and empty arguments `{}`. Cached pressure-switch contact state, last sample and last safety shutdown; this is a contact, not an analog pressure measurement. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

@@ -42,6 +42,6 @@ Plugin setup
 
 Visit [Martin Pihrt's blog](https://pihrt.com). for more information.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `voice_notification__status` with the `read` permission and empty arguments `{}`. Worker/playback timestamps, configured volume and stopped state; does not play audio or expose queued announcements. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

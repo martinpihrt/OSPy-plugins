@@ -82,12 +82,6 @@ Plugin setup
 
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-raspberry-pi-plugin-ospy-mereni-teploty-pomoci-ds18b20). for more information HW board with DS18B20 probe.
 
-## Read-only MCP integration
+## MCP integration
 
-Version 1.0.8 registers `air_temp_humi__status` through the optional `mcp_register` hook. MCP Server must also be active; there is no import-time dependency on its SDK. Refresh discovery or reconnect after updating. A client with `read` permission receives plugin/worker state and eight bounded `readings`: DHT temperature, DHT humidity and six DS18B20 channels (`ds-0` to `ds-5`, corresponding to DS1 to DS6). Each contains its configured name, enabled state, value, unit (`C` or `%`), `measured_at` in UTC ISO 8601, `last_sample_unix`, age, status and `measurement_valid`.
-
-The tool reads memory only. DS freshness uses each probe's actual last successful raw-reading timestamp; fallback reuse and another probe's success do not refresh it. DHT tracks its own successful reading and failure, so DS success cannot hide a DHT failure. Zero temperature/humidity is a valid sample. The current `value` is null for a disabled channel, stopped worker, missing/invalid sample, DHT error or a sample older than 30 seconds. `last_value` retains a finite historical value for diagnosis; it is not a current measurement. This validity limit is separate from the configured DS error-cache timeout. No GPIO/I2C read, SQL/history access, settings write or regulation action occurs on an MCP request.
-
-## MCP read access
-
-Activate this plugin together with MCP Server to expose `air_temp_humi__status` with the `read` permission and empty arguments `{}`. DHT temperature/humidity and all six DS18B20 temperatures, channel labels, units and sample validity. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

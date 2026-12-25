@@ -24,6 +24,6 @@ activation worker with the shared plug-in runtime, and implements `health()`.
 Diagnostics reports the selected output, configured opening time, worker state,
 and whether a Door Opening run is active.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `door_opening__status` with the `read` permission and empty arguments `{}`. Selected output, opening duration and whether an opening is currently in progress. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

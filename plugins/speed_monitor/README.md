@@ -39,6 +39,6 @@ Plugin setup
 * Status:  
   Status window from the plugin.
 
-## MCP read access
+## MCP integration
 
-Activate this plugin together with MCP Server to expose `speed_monitor__status` with the `read` permission and empty arguments `{}`. Last cached ping in milliseconds and upload/download in Mbit/s, test-running state and sample validity; does not start a speed test. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.
