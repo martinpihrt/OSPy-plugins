@@ -2,6 +2,9 @@
 
 December 25 2026
 ----------------
+- MCP Server v1.1.6<br/>
+Include explicitly registered cached read data in the existing generic plugin snapshot, independently of the optional provider contract. Existing clients exposing only core tools can read DS18B20 and other plugin values without relying on newly discovered command names. Read-only permissions, active-owner checks and independent diagnostic results remain enforced.
+
 - Plugin help cleanup<br/>
 Removed technical MCP command listings from plugin help and READMEs. The complete reference remains in OSPy MCP_Server.md, linked from each plugin README. Patch versions were increased so the plugin updater delivers the corrected help; registered MCP tools and monitoring behavior are unchanged.
 

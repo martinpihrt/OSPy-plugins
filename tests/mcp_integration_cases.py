@@ -76,6 +76,64 @@ class MCPPluginIntegrationTests(unittest.TestCase):
         self.assertIsInstance(webpages._system_health_data(), dict)
         self.assertEqual(before, (options.scheduler_enabled, options.manual_mode, list(plugins.running())))
 
+    def test_existing_core_snapshot_returns_ds_values_over_real_http_without_new_tool_discovery(self):
+        import asyncio, json, socket, time
+        import httpx
+        from types import SimpleNamespace
+        from mcp import ClientSession
+        from mcp.client.streamable_http import streamable_http_client
+        from plugins.mcp_server.transport import Worker, build_app
+        from test_mcp_sensor_plugins import namespace
+
+        source = namespace('air_temp_humi')
+        source['plugin_options'].update(enabled=True, enable_dht=False, ds_enabled=True,
+                                       **{'ds%d_enabled' % index: index < 4 for index in range(6)})
+        source['DS18B20_LAST_VALID'] = [20.5, 10.0, 0.0, -5.0, None, None]
+        source['DS18B20_LAST_VALID_TS'] = [999, 999, 999, 999, 0, 0]
+        owner = SimpleNamespace(mcp_register=source['mcp_register'], health=lambda: {'status': 'ok'})
+        original_get = plugins.get
+        identifier = self.m.store().create('existing-core-only-client')
+        token = next(client['token'] for client in self.m.store().clients(True) if client['id'] == identifier)
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            port = sock.getsockname()[1]
+        states = []
+        worker = None
+        try:
+            with patch.object(plugins, 'running', return_value=['mcp_server', 'air_temp_humi']), \
+                    patch.object(plugins, 'get', side_effect=lambda module: owner if module == 'air_temp_humi' else original_get(module)), \
+                    patch.object(type(options), 'save') as save:
+                application = build_app(self.m.store(), self.m.tools(), hosts=['127.0.0.1:*'],
+                                        origins=[], version=self.m.VERSION, discover=self.m.discover)
+                worker = Worker(self.m.runtime, lambda: application, '127.0.0.1', port, states.append)
+                deadline = time.monotonic() + 5
+                while 'running' not in states and time.monotonic() < deadline:
+                    time.sleep(.02)
+                self.assertIn('running', states)
+
+                async def run():
+                    async with httpx.AsyncClient(headers={'Authorization': 'Bearer ' + token}) as client:
+                        async with streamable_http_client('http://127.0.0.1:{}/mcp'.format(port), http_client=client) as (read, write, _):
+                            async with ClientSession(read, write) as session:
+                                await session.initialize()
+                                # Deliberately never list/call the newly registered plugin tools.
+                                response = await session.call_tool('ospy__plugin_snapshot', {'plugin': 'air_temp_humi'})
+                                self.assertFalse(response.isError)
+                                data = json.loads(response.content[0].text)
+                                self.assertEqual(data['provider_status'], 'not_supported')
+                                self.assertEqual(data['read_status'], 'ok')
+                                self.assertIn('air_temp_humi__ds18b20', data['read_tools'])
+                                readings = data['read_data']['readings']
+                                self.assertEqual([reading['value'] for reading in readings[2:6]], [20.5, 10, 0, -5])
+                                self.assertTrue(all(reading['measurement_valid'] for reading in readings[2:6]))
+                                self.assertEqual(readings[0]['status'], 'disabled')
+                asyncio.run(run())
+                save.assert_not_called()
+        finally:
+            if worker is not None:
+                worker.stop()
+            self.m.store().update(identifier, 'delete')
+
     def test_native_reads_and_versions(self):
         tools = self.m.tools()
         self.assertEqual(len(tools.entries), 18)

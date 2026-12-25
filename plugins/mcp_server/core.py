@@ -142,7 +142,8 @@ class Core:
         if plugin not in plugins.running():
             raise ToolError('invalid_parameters')
         result = {'health': plugins.plugin_health(plugin),
-                  'provider': None, 'provider_status': 'not_supported'}
+                  'provider': None, 'provider_status': 'not_supported',
+                  'read_data': None, 'read_status': 'not_registered', 'read_tools': []}
         # Health is independent of the optional provider contract. A provider
         # failure must not discard a valid health report or expose exceptions.
         if plugins.plugin_manifest(plugin).get('provider', {}).get('contract') == 'ospy.provider.v1':
@@ -151,6 +152,24 @@ class Core:
                 result['provider_status'] = 'ok'
             except Exception:
                 result['provider_status'] = 'error'
+        # Existing clients may retain only the original core tool list. Reuse
+        # the owner's explicit read registration rather than exporting module
+        # attributes or requiring the unrelated provider contract.
+        registry = getattr(self, '_registered_tools', None)
+        if registry is not None:
+            entries = [entry for entry in registry.visible(('read',))
+                       if entry['owner'] == plugin]
+            result['read_tools'] = [entry['name'] for entry in entries[:128]]
+            status_name = plugin + '__status'
+            if status_name in result['read_tools']:
+                try:
+                    result['read_data'] = registry.execute(
+                        status_name, {}, lambda permission: permission == 'read')
+                    result['read_status'] = 'ok'
+                except Exception:
+                    # Preserve independent health/provider reports and never
+                    # return handler arguments or raw exception text.
+                    result['read_status'] = 'error'
         return result
 
     def system(self):
@@ -171,6 +190,7 @@ class Core:
         return webpages._system_health_data()
 
     def register(self, tools, sanitize=lambda value: value):
+        self._registered_tools = tools
         def add(name, description, handler, properties=None, required=(), permission='read'):
             def wrapped(**kwargs):
                 return sanitize(handler(**kwargs))
@@ -186,7 +206,7 @@ class Core:
         add('sensors', 'Read sensor values using the OSPy sensor serializer.', self.sensors)
         add('settings', 'Read supported non-secret OSPy settings.', self.settings)
         add('plugins', 'Read installed plugin versions and running state.', self.plugins)
-        add('plugin_snapshot', 'Read health and optional provider data of a running plugin.', self.plugin_snapshot,
+        add('plugin_snapshot', 'Read health, registered cached read data and optional provider data of a running plugin.', self.plugin_snapshot,
             {'plugin': {'type': 'string', 'pattern': '^[a-z][a-z0-9_]{0,63}$'}}, ('plugin',))
         add('system', 'Read OSPy, MCP plugin and Python versions.', self.system)
         add('diagnostics', 'Read core component health.', self.diagnostics)

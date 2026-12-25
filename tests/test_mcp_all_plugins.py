@@ -266,6 +266,15 @@ class AllPluginWireTests(unittest.TestCase):
                     expected.add(self.tools.register(_owner, **entry))
                 ns['mcp_register'](register)
 
+            owners = [manifest.parent.name for manifest in sorted(PLUGINS.glob('*/plugin.json'))]
+            core = base.load('core')
+            adapter = core.Core.__new__(core.Core)
+            adapter._registered_tools = self.tools
+            self.tools.register('ospy', 'plugin_snapshot', 'Read registered plugin data', adapter.plugin_snapshot,
+                                base.registry.object_schema({'plugin': {'type': 'string'}}, ('plugin',)))
+            fake_plugins = types.SimpleNamespace(running=lambda: owners,
+                plugin_health=lambda owner: {'status': 'ok'}, plugin_manifest=lambda owner: {})
+
             async def run():
                 async with base.httpx.AsyncClient(headers={'Authorization': 'Bearer ' + self.token}) as client:
                     async with base.streamable_http_client(self.url, http_client=client) as (read, write, _):
@@ -278,7 +287,15 @@ class AllPluginWireTests(unittest.TestCase):
                                 response = await session.call_tool(name, {})
                                 self.assertFalse(response.isError, name)
                                 json.loads(response.content[0].text)
+                            for owner in owners:
+                                response = await session.call_tool('ospy__plugin_snapshot', {'plugin': owner})
+                                self.assertFalse(response.isError, owner)
+                                result = json.loads(response.content[0].text)
+                                self.assertEqual(result['read_status'], 'ok', owner)
+                                self.assertIn(owner + '__status', result['read_tools'])
+                                self.assertIsInstance(result['read_data'], dict, owner)
                             self.tools.unregister('air_temp_humi')
                             self.assertNotIn('air_temp_humi__ds18b20',
                                              {tool.name for tool in (await session.list_tools()).tools})
-            asyncio.run(run())
+            with patch.dict(sys.modules, {'plugins': fake_plugins}):
+                asyncio.run(run())

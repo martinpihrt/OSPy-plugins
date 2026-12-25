@@ -159,7 +159,8 @@ class CoreControlTests(unittest.TestCase):
         with patch.dict(sys.modules, {'plugins': plugins}):
             result = self.adapter.plugin_snapshot('ups_adj')
         self.assertEqual(result, {'health': health, 'provider': None,
-                                  'provider_status': 'not_supported'})
+                                  'provider_status': 'not_supported',
+                                  'read_data': None, 'read_status': 'not_registered', 'read_tools': []})
         plugins.plugin_provider_snapshot.assert_not_called()
 
     def test_plugin_snapshot_provider_success_and_failure_preserve_health(self):
@@ -173,14 +174,68 @@ class CoreControlTests(unittest.TestCase):
         with patch.dict(sys.modules, {'plugins': plugins}):
             result = self.adapter.plugin_snapshot('sensor')
             self.assertEqual(result, {'health': health, 'provider': snapshot,
-                                      'provider_status': 'ok'})
+                                      'provider_status': 'ok',
+                                      'read_data': None, 'read_status': 'not_registered', 'read_tools': []})
             plugins.plugin_provider_snapshot.side_effect = RuntimeError('private diagnostic')
             result = self.adapter.plugin_snapshot('sensor')
             self.assertEqual(result, {'health': health, 'provider': None,
-                                      'provider_status': 'error'})
+                                      'provider_status': 'error',
+                                      'read_data': None, 'read_status': 'not_registered', 'read_tools': []})
             self.assertNotIn('private diagnostic', str(result))
             with self.assertRaisesRegex(registry.ToolError, 'invalid_parameters'):
                 self.adapter.plugin_snapshot('stopped')
+
+    def test_plugin_snapshot_reads_only_registered_read_status_without_provider(self):
+        plugins = Mock()
+        plugins.running.return_value = ['air_temp_humi']
+        plugins.plugin_manifest.return_value = {}
+        plugins.plugin_health.return_value = {'status': 'ok'}
+        tools = registry.Tools()
+        self.adapter._registered_tools = tools
+        sample = {'readings': [{'probe': 'DS1', 'value': 0, 'unit': 'C'}]}
+        tools.register('air_temp_humi', 'status', 'Read cached temperatures', lambda: sample, registry.object_schema())
+        change = Mock(side_effect=AssertionError('Never execute changes from a read snapshot'))
+        tools.register('air_temp_humi', 'configure', 'Change settings', change, registry.object_schema(), 'configure')
+        with patch.dict(sys.modules, {'plugins': plugins}):
+            result = self.adapter.plugin_snapshot('air_temp_humi')
+        self.assertEqual(result['read_data'], sample)
+        self.assertEqual(result['read_status'], 'ok')
+        self.assertEqual(result['read_tools'], ['air_temp_humi__status'])
+        self.assertEqual(result['provider_status'], 'not_supported')
+        change.assert_not_called()
+        plugins.get.assert_not_called()
+
+    def test_plugin_snapshot_preserves_health_on_reader_failure(self):
+        plugins = Mock()
+        plugins.running.return_value = ['sensor']
+        plugins.plugin_manifest.return_value = {}
+        plugins.plugin_health.return_value = {'status': 'ok'}
+        tools = registry.Tools()
+        self.adapter._registered_tools = tools
+        reader = Mock(side_effect=RuntimeError('private handler exception'))
+        tools.register('sensor', 'status', 'Read', reader, registry.object_schema())
+        with patch.dict(sys.modules, {'plugins': plugins}):
+            result = self.adapter.plugin_snapshot('sensor')
+        self.assertEqual(result['health'], {'status': 'ok'})
+        self.assertEqual(result['read_status'], 'error')
+        self.assertIsNone(result['read_data'])
+        self.assertNotIn('private handler exception', str(result))
+
+    def test_plugin_snapshot_does_not_read_inactive_or_control_only_registration(self):
+        plugins = Mock()
+        plugins.running.return_value = ['sensor']
+        plugins.plugin_manifest.return_value = {}
+        plugins.plugin_health.return_value = {'status': 'ok'}
+        for active, permission in ((False, 'read'), (True, 'control'), (True, 'configure')):
+            with self.subTest(active=active, permission=permission):
+                reader = Mock()
+                tools = registry.Tools(active=lambda owner: active)
+                tools.register('sensor', 'status', 'Status', reader, registry.object_schema(), permission)
+                self.adapter._registered_tools = tools
+                with patch.dict(sys.modules, {'plugins': plugins}):
+                    result = self.adapter.plugin_snapshot('sensor')
+                self.assertEqual(result['read_status'], 'not_registered')
+                reader.assert_not_called()
 
     def test_station_stop_cancels_pending_and_finishes_only_target(self):
         target = {'station': 1}
