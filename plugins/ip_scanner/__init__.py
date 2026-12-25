@@ -460,3 +460,19 @@ class msg_json(ProtectedPage):
             return json.dumps(data)
         except:
             return data
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('ip_scanner', enabled=True, running=alive(msg_sender), state=state,
+                    data=dict(select(scan_data, ('running', 'last_scan', 'os_ip', 'interface', 'network', 'gateway', 'device_count', 'ports_checked')), devices=[select(item, ('ip', 'mac', 'hostname', 'vendor', 'ports', 'name', 'web_ports')) for item in scan_data.get('devices', [])[:256]]), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached local network and discovered device IP/MAC/name/port inventory; does not launch a scan.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

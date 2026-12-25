@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "irrigation_safety",
   "name": "Irrigation Safety",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Monitors irrigation flow, pressure and tank level, learns station flow ranges and can stop outputs and disable the scheduler when a confirmed fault occurs.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

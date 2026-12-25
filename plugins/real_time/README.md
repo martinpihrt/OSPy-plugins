@@ -38,3 +38,7 @@ The hardware should be connected as follows:
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-gpio-a-i2c-periferie). for more information.
 
 Note: For this plugin neaded enabled I2C bus and SMBus in system.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `real_time__status` with the `read` permission and empty arguments `{}`. Last cached NTP/RTC readings and synchronization/error timestamps; does not query NTP or set the clock. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

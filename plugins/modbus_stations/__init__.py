@@ -785,3 +785,19 @@ class log_csv(ProtectedPage):
             msg = _('An internal error was found in the system, see the error log for more information. The error is in part:') + ' '
             msg += _('modbus_stations -> log_csv GET')
             return self.core_render.notice('/', msg)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error'), health_lock)
+    return snapshot('modbus_stations', enabled=plugin_options.get('use_control', False), running=alive(sender), state=state,
+                    data=select(plugin_options, ('nr_boards', 'baud')), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Configured output-board count/baud rate, communication worker and last successful transaction/error timestamps.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

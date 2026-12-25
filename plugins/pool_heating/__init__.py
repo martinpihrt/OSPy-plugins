@@ -561,3 +561,19 @@ class settings_json(ProtectedPage):
             return json.dumps(plugin_options)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'pool_temperature', 'solar_temperature', 'regulation_enabled', 'safety_shutdown', 'state', 'last_error'), health_lock)
+    return snapshot('pool_heating', enabled=plugin_options.get('enabled_a'), running=alive(sender), state=state,
+                    data=select(state, ('pool_temperature', 'solar_temperature', 'regulation_enabled', 'safety_shutdown', 'state')), measured=True, max_age=300,
+                    units={'pool_temperature': 'C', 'solar_temperature': 'C'})
+
+
+def mcp_register(register):
+    register(name='status', description='Pool and solar temperatures in Celsius, regulation state and safety-shutdown flag.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

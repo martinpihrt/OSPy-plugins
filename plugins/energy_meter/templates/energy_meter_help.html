@@ -1,7 +1,7 @@
 $def with()
 $var title: $_(u'Energy Meter help')
 $var page: plugins
-<link href="/plugins/energy_meter/static/energy_meter.css?v=1.0.7" rel="stylesheet" type="text/css">
+<link href="/plugins/energy_meter/static/energy_meter.css?v=1.0.8" rel="stylesheet" type="text/css">
 <div id="plugin" class="energyPanel">
 <div class="title">$_(u'Energy Meter help')</div>
 <div class="energyToolbar">
@@ -25,3 +25,5 @@ $var page: plugins
 <p>$_(u'Applied import and feed-in prices, currency, cost and income are stored permanently with each interval in local and SQL history and CSV export. Equal tariff start and end times mean the complete selected day. If an interval crosses a tariff boundary, its price is calculated as a time-weighted combination of the applicable tariff segments. The history table shows the stored tariff, currency and both applied prices, while the overview displays the resulting cost and feed-in income for the selected day, yesterday, the current month and the current year. Later tariff changes do not recalculate historical prices or totals. Overview monetary totals include only records in the currently configured currency because currencies are not converted or added together.')</p>
 <p>$_(u'History can be kept in local JSON, SQL through Database Connector, or both. The OSPy mobile API receives live meter power, period totals and bounded history.')</p>
 </div>
+
+<p>$_('MCP Server'): <code>energy_meter__status {}</code> (<code>read</code>).</p>

@@ -94,3 +94,7 @@ Using the dashboard
 After changing settings press Submit to save all gauges.
 Open the dashboard page to view the configured values.
 Values are refreshed automatically.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `weather_dashboard__status` with the `read` permission and empty arguments `{}`. Configured gauges with cached source snapshots and native OSPy sensor values. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

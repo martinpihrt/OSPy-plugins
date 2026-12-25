@@ -103,3 +103,7 @@ Example of outgoing message (main OSPy): [{"station": 0, "status": "off", "name"
 There are a total of 8 physical stations. On the secondary OSPy system, set a total of 8 stations in the settings tab. Run the "MQTT" plugin on the control OSPy system and set it (server, user, password, port) for connection to MQTT server (message broker). MQTT manual control will be used on the secondary OSPy system! Fill in the Zones topic to receive messages with station statuses. With the control system we want to control this secondary system from station 1 from station 9. So we fill in the First station number to the number 9. Next, fill in the number of controlled stations from the control system. the control system will control stations 9-16. So we enter Station count to the number 8. we switch the secondary ospy system to manual control on the main screen! We can also use a plugin for sending emails from the slave system (as a feedback check of the device operation). Before the first use, we will restart the OSPy system!
 
 More information can be found in the help directly in the plugin (help button)
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `mqtt__status` with the `read` permission and empty arguments `{}`. Cached broker connection flag, station states and last connection/publish/error timestamps; no broker credentials or payloads. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

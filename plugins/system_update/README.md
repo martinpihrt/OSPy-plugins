@@ -38,3 +38,7 @@ Plugin setup
 
 * Status:  
   Status window from the plugin, including the exact current and target commits and the latest verified stable release.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `system_update__status` with the `read` permission and empty arguments `{}`. Cached update channel, current/target revision, available-update flag, last check/update/rollback; does not contact GitHub or update. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

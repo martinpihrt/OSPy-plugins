@@ -33,5 +33,8 @@ Plugin setup
   Enter the speed at which the connected modules communicate. Example: 4800, 9600, 19200, 38400, 57600, 115200, 128000, 256000 (in Baud).
 
 * Status:  
-  Status window from the plugin.  
+  Status window from the plugin.
 
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `modbus_stations__status` with the `read` permission and empty arguments `{}`. Configured output-board count/baud rate, communication worker and last successful transaction/error timestamps. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

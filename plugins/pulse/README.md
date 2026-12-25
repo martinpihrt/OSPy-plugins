@@ -31,3 +31,6 @@ selected output, test duration, worker state, and current output state.
 The hardware should be connected as follows:
 <a href="/plugins/pulse/static/images/schematics.png"><img src="/plugins/pulse/static/images/schematics.png" width="100%"></a>
 
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `pulse__status` with the `read` permission and empty arguments `{}`. Selected pulse-test output, configured duration and whether a test is running; does not start a test. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

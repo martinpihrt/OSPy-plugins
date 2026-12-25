@@ -518,3 +518,19 @@ class settings_json(ProtectedPage):
         web.header('Access-Control-Allow-Origin', '*')
         web.header('Content-Type', 'application/json')
         return json.dumps(plugin_options)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_read', 'temperatures', 'source_available', 'last_error'), health_lock)
+    return snapshot('temperature_switch', enabled=any(plugin_options.get(key) for key in ('enabled_a', 'enabled_b', 'enabled_c')), running=alive(sender), state=state,
+                    data=select(state, ('temperatures', 'source_available')), measured=True, max_age=300,
+                    units={'temperatures': 'C'})
+
+
+def mcp_register(register):
+    register(name='status', description='All cached DS probe temperatures in Celsius, source availability and last read/error timestamps.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

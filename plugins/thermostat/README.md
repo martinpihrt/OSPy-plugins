@@ -67,3 +67,7 @@ Plugin setup
 Note
 -----------
 The plugin controls OSPy programs only. If you need to control a relay by URL, use an OSPy program together with the CLI Control plugin.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `thermostat__status` with the `read` permission and empty arguments `{}`. All zone temperatures and states, program mapping and heating-water temperature/condition. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

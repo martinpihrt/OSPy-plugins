@@ -29,5 +29,8 @@ Plugin setup
   If checked flip image vertically image from cam is flip horizontally.
 
 * Status:
-  Status window from the plugin.  
+  Status window from the plugin.
 
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `webcam__status` with the `read` permission and empty arguments `{}`. Configured webcam resolution/flips, enabled state and cached fswebcam availability; no capture or image data. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

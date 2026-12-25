@@ -13,6 +13,10 @@ Please note: Unless otherwise stated: This is free software: you can redistribut
 
 The complete [OSPy-plugins Wiki](https://github.com/martinpihrt/OSPy-plugins/wiki) explains what every official plug-in is for, how it works, how to install and configure it, its dependencies, hardware, permissions and troubleshooting steps. Start with [Getting started](https://github.com/martinpihrt/OSPy-plugins/wiki/Getting-Started) or browse the [plug-in catalog](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-Catalog).
 
+## Automated tests
+
+Run `python -m unittest discover -s tests -v` from this repository with the CI dependencies installed and a sibling OSPy checkout available. Inline I2C validation tests require the first fixed plugin version or a newer release and independently check the settings error rendering.
+
 ## Stable and test channels
 
 The `master` branch is the stable channel selected by OSPy by default. New plug-in changes are developed and verified in the `beta` branch first. After successful practical and automated testing, the same commits can be promoted from `beta` to `master` without rebuilding or changing them.
@@ -47,70 +51,70 @@ This table is generated from the `name`, `version` and `description` fields in e
 <!-- plugin-table:start -->
 | Plug-in | Version | Description |
 | --- | --- | --- |
-| [**Air Temperature and Humidity Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-air-temp-humi) | `1.0.8` | Monitors DHT temperature and humidity and optional DS18B20 sensors through an external I2C board. |
-| [**Astro Sunrise and Sunset**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-sunrise-and-sunset) | `1.0.6` | Calculates astronomical dawn, sunrise, noon, sunset and dusk times for OSPy programs and mobile clients. |
-| [**Automation Rules**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-automation-rules) | `1.1.4` | Builds graphical AND/OR rules over cached provider and OSPy values, sends detailed notifications and optionally performs guarded control actions with incident locking. |
-| [**Button Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-button-control) | `1.0.0` | Controls OSPy functions through eight MCP23017 I2C buttons and indicator LEDs. |
-| [**CHMI**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-chmi) | `1.0.7` | Downloads CHMI or SHMU radar data, detects local rain and optionally controls a hardware map. |
-| [**CLI Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-cli-control) | `1.0.0` | Runs administrator-configured shell commands when OSPy station states change. |
-| [**Current Loop Tanks Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-current-loop-tanks-monitor) | `1.1.1` | Monitors up to four water tanks through an ADS1115 and 4-20 mA pressure sensors. |
-| [**Database Connector**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-database-connector) | `1.1.3` | Provides shared MySQL access, backup and durable queued writes for OSPy plug-ins. |
-| [**Direct 16 Relay Outputs**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-relay-16) | `1.0.0` | Controls up to 16 direct Raspberry Pi GPIO relay outputs with configurable trigger polarity. |
-| [**Door Opening**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-door-opening) | `1.0.0` | Activates a selected OSPy station for a bounded door or gate opening interval. |
-| [**E-mail Notifications**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-email-notifications) | `1.0.1` | Sends OSPy event notifications through a STARTTLS SMTP server with an optional retry queue. |
-| [**E-mail Notifications SSL**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-email-notifications-ssl) | `1.1.6` | Sends OSPy event and login notifications through SMTP over SSL with an optional retry queue. |
-| [**E-mail Reader**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-email-reader) | `1.0.0` | Reads authenticated IMAP commands and controls OSPy programs, stations and system functions. |
-| [**Energy Meter**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-energy-meter) | `1.0.7` | Monitors Shelly three-phase electricity meters and stores import, export, tariff, cost and solar calculations. |
-| [**Home Assistant**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mqtt-home-assistant) | `1.0.1` | Publishes OSPy devices, controls and sensor values through Home Assistant MQTT Discovery. |
-| [**IP Cam**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ip-cam) | `1.0.0` | Downloads, caches and proxies JPEG, GIF and MJPEG images from IP cameras. |
-| [**IP Scanner**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ip-scanner) | `1.0.0` | Scans the local network for devices, names, MAC addresses and common web services. |
-| [**Irrigation Safety**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-irrigation-safety) | `1.0.0` | Monitors irrigation flow, pressure and tank level, learns station flow ranges and can stop outputs and disable the scheduler when a confirmed fault occurs. |
-| [**Label Maker**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-labelmaker) | `1.0.0` | Generates EAN13 barcodes and configurable QR code images. |
-| [**LCD Display**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-lcd-display) | `1.0.2` | Displays OSPy status information on a 16x2 HD44780 LCD through a PCF8574 I2C expander. |
-| [**Linux System Updater**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-linux-system-updater) | `1.0.0` | Checks and installs Debian Linux package updates on a schedule with live status, exclusions, SSL e-mail notices and optional reboot verification. |
-| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.1.3` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
-| [**Modbus Stations**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-modbus-stations) | `1.0.0` | Controls OSPy station outputs through Modbus RTU serial relay boards. |
-| [**Monthly Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-monthly-water-level) | `1.0.1` | Applies a configurable irrigation percentage adjustment for each calendar month. |
-| [**MQTT**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mqtt) | `1.0.1` | Shared MQTT client, status publishing and remote OSPy control. |
-| [**Network Ping Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-network-ping-monitor) | `1.0.2` | Monitors three network targets through ICMP and optionally logs availability and latency. |
-| [**OSPy package Backup**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ospy-backup) | `1.0.5` | Creates downloadable ZIP archives of installed plug-in data directories. |
-| [**Photovoltaic Boiler**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-photovoltaic-boiler) | `1.0.0` | Controls boiler heating between photovoltaic surplus and the public grid using configured temperature sources. |
-| [**Ping Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ping-monitor) | `1.0.0` | Monitors host reachability, logs outages and can notify or restart a device after repeated failures. |
-| [**Pool Heating**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pool-heating) | `1.0.0` | Controls a pool circulation pump from pool and solar collector temperatures. |
-| [**Pressure Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pressure-monitor) | `1.1.1` | Checks binary pipe pressure while the master station runs and can stop irrigation when pressure is missing. |
-| [**Pressurizer**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pressurizer) | `1.0.0` | Pre-runs the master pump to build pressure before selected irrigation stations start. |
-| [**Proto**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-proto) | `1.0.0` | Provides a minimal working example and starting point for developing OSPy plug-ins. |
-| [**Pulse Output Test**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pulse) | `1.0.0` | Pulses a selected OSPy station at 1 Hz for a bounded valve-location test. |
-| [**Real Time and NTP time**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-real-time) | `1.0.1` | Synchronizes system time with NTP and supported I2C real-time clocks. |
-| [**Relay Test**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-relay) | `1.0.0` | Runs a bounded test of the OSPy relay output. |
-| [**Remote FTP Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-remote-ftp-control) | `1.0.0` | Exchanges command and status files through FTP for legacy remote control of OSPy. |
-| [**Remote Notifications**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-remote-notifications) | `1.0.0` | Sends OSPy status and event notifications to a configured remote PHP and SQL web service. |
-| [**RS485 Communication**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-rs485-communication) | `1.0.3` | Provides a central RS485 worker and FIFO rs485_queue for OSPy plug-ins, with Waveshare CH343G auto-detection, status monitoring and adapter testing. |
-| [**Shelly Cloud Integration**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-shelly-cloud-integrator) | `1.0.9` | Loads and caches configured Shelly device states from the Shelly Cloud API for OSPy and other plug-ins. |
-| [**Signaling Examples**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-signaling-examples) | `1.0.0` | Demonstrates OSPy and plug-in signal subscriptions and records received events. |
-| [**SMS Modem**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-sms-adj) | `1.0.0` | Receives authorized SMS commands through a Gammu-compatible modem and returns OSPy status by SMS. |
-| [**Speed Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-speed-monitor) | `1.0.0` | Measures and logs Internet ping, download and upload performance at scheduled intervals. |
-| [**System Debug Information**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-debug) | `1.0.1` | Displays, downloads and clears the OSPy technical debug log. |
-| [**System Information**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-info) | `1.0.1` | Displays operating-system, hardware, network, process, storage, USB, serial and optional I2C information. |
-| [**System Update**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-update) | `1.2.9` | Checks, installs and safely rolls back OSPy updates from stable or beta Git branches with backup and watchdog protection. |
-| [**System Watchdog**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-watchdog) | `1.0.0` | Configures and monitors the Raspberry Pi hardware watchdog to recover from system lockups. |
-| [**Telegram Bot**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-telegram-bot) | `1.0.1` | Sends Telegram notifications and accepts a limited set of OSPy control commands from subscribed chats. |
-| [**Temperature Switch**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-temperature-switch) | `1.0.0` | Starts and stops OSPy programs from configured temperature sources and hysteresis limits. |
-| [**Thermostat**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-thermostat) | `1.1.5` | Controls up to 20 OSPy programs from temperature sources, hysteresis limits, operating windows and a heating-water condition. |
-| [**UPS Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ups-adj) | `1.0.6` | Monitors mains power and can notify, shut down OSPy and switch off a UPS after a sustained outage. |
-| [**Usage Statistics**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-usage-statistics) | `1.0.1` | Downloads and displays anonymized public OSPy usage statistics. |
-| [**Venetian Blind**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-venetian-blind) | `1.2.8` | Controls configured Shelly or compatible blinds, including tilt positions, automation rules and mobile actions. |
-| [**Voice Notification**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-voice-notification) | `1.0.0` | Plays scheduled voice announcements before configured OSPy program and station events. |
-| [**Voice Station**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-voice-station) | `1.0.0` | Queues and plays audio when station outputs change, regardless of what triggered the station. |
-| [**Voltage and Temperature Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-volt-temp-da) | `1.0.0` | Measures and logs voltages or LM35 temperatures through a PCF8591 I2C converter. |
-| [**Water Consumption Counter**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-water-consumption-counter) | `1.2.7` | Estimates and reports water consumption from configured station flow rates and master-station runtime. |
-| [**Water Meter**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-water-meter) | `1.2.1` | Measures pulse-output water meters through a PCF8583 counter with live flow, history, CSV and optional SQL logging. |
-| [**Water Tank Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-tank-monitor) | `1.1.1` | Measures ultrasonic tank level and volume, blocks irrigation on low water and exposes tank provider actions. |
-| [**Weather Dashboard**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-dashboard) | `1.0.2` | Displays selected OSPy sensor and plug-in values as configurable gauges or text. |
-| [**Weather Stations**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-stations) | `1.0.0` | Displays selected OSPy sensor and plug-in values as configurable gauges or text. |
-| [**Weather-based Rain Delay**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-rain-delay) | `1.0.0` | Sets OSPy rain delay from measured or Netatmo rainfall and configured weather thresholds. |
-| [**Weather-based Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-water-level) | `1.1.2` | Calculates hourly OSPy water-level adjustment from weather balance, Zimmerman or evapotranspiration methods. |
-| [**Weather-based Water Level Netatmo**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-water-level-netatmo) | `1.0.0` | Adjusts OSPy water level using rainfall history from a configured Netatmo rain module. |
-| [**Webcam Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-webcam) | `1.0.0` | Captures and serves snapshots from a Linux USB webcam using fswebcam. |
-| [**Wind Speed Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-wind-monitor) | `1.2.4` | Measures wind through PCF8583 or Modbus sensors and can log, notify or run safety actions. |
+| [**Air Temperature and Humidity Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-air-temp-humi) | `1.0.9` | Monitors DHT temperature and humidity and optional DS18B20 sensors through an external I2C board. |
+| [**Astro Sunrise and Sunset**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-sunrise-and-sunset) | `1.0.7` | Calculates astronomical dawn, sunrise, noon, sunset and dusk times for OSPy programs and mobile clients. |
+| [**Automation Rules**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-automation-rules) | `1.1.5` | Builds graphical AND/OR rules over cached provider and OSPy values, sends detailed notifications and optionally performs guarded control actions with incident locking. |
+| [**Button Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-button-control) | `1.0.1` | Controls OSPy functions through eight MCP23017 I2C buttons and indicator LEDs. |
+| [**CHMI**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-chmi) | `1.0.8` | Downloads CHMI or SHMU radar data, detects local rain and optionally controls a hardware map. |
+| [**CLI Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-cli-control) | `1.0.1` | Runs administrator-configured shell commands when OSPy station states change. |
+| [**Current Loop Tanks Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-current-loop-tanks-monitor) | `1.1.2` | Monitors up to four water tanks through an ADS1115 and 4-20 mA pressure sensors. |
+| [**Database Connector**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-database-connector) | `1.1.4` | Provides shared MySQL access, backup and durable queued writes for OSPy plug-ins. |
+| [**Direct 16 Relay Outputs**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-relay-16) | `1.0.1` | Controls up to 16 direct Raspberry Pi GPIO relay outputs with configurable trigger polarity. |
+| [**Door Opening**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-door-opening) | `1.0.1` | Activates a selected OSPy station for a bounded door or gate opening interval. |
+| [**E-mail Notifications**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-email-notifications) | `1.0.2` | Sends OSPy event notifications through a STARTTLS SMTP server with an optional retry queue. |
+| [**E-mail Notifications SSL**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-email-notifications-ssl) | `1.1.7` | Sends OSPy event and login notifications through SMTP over SSL with an optional retry queue. |
+| [**E-mail Reader**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-email-reader) | `1.0.1` | Reads authenticated IMAP commands and controls OSPy programs, stations and system functions. |
+| [**Energy Meter**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-energy-meter) | `1.0.8` | Monitors Shelly three-phase electricity meters and stores import, export, tariff, cost and solar calculations. |
+| [**Home Assistant**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mqtt-home-assistant) | `1.0.2` | Publishes OSPy devices, controls and sensor values through Home Assistant MQTT Discovery. |
+| [**IP Cam**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ip-cam) | `1.0.1` | Downloads, caches and proxies JPEG, GIF and MJPEG images from IP cameras. |
+| [**IP Scanner**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ip-scanner) | `1.0.1` | Scans the local network for devices, names, MAC addresses and common web services. |
+| [**Irrigation Safety**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-irrigation-safety) | `1.0.1` | Monitors irrigation flow, pressure and tank level, learns station flow ranges and can stop outputs and disable the scheduler when a confirmed fault occurs. |
+| [**Label Maker**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-labelmaker) | `1.0.1` | Generates EAN13 barcodes and configurable QR code images. |
+| [**LCD Display**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-lcd-display) | `1.0.3` | Displays OSPy status information on a 16x2 HD44780 LCD through a PCF8574 I2C expander. |
+| [**Linux System Updater**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-linux-system-updater) | `1.0.1` | Checks and installs Debian Linux package updates on a schedule with live status, exclusions, SSL e-mail notices and optional reboot verification. |
+| [**MCP Server**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mcp-server) | `1.1.4` | Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations. |
+| [**Modbus Stations**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-modbus-stations) | `1.0.1` | Controls OSPy station outputs through Modbus RTU serial relay boards. |
+| [**Monthly Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-monthly-water-level) | `1.0.2` | Applies a configurable irrigation percentage adjustment for each calendar month. |
+| [**MQTT**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-mqtt) | `1.0.2` | Shared MQTT client, status publishing and remote OSPy control. |
+| [**Network Ping Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-network-ping-monitor) | `1.0.3` | Monitors three network targets through ICMP and optionally logs availability and latency. |
+| [**OSPy package Backup**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ospy-backup) | `1.0.6` | Creates downloadable ZIP archives of installed plug-in data directories. |
+| [**Photovoltaic Boiler**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-photovoltaic-boiler) | `1.0.1` | Controls boiler heating between photovoltaic surplus and the public grid using configured temperature sources. |
+| [**Ping Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ping-monitor) | `1.0.1` | Monitors host reachability, logs outages and can notify or restart a device after repeated failures. |
+| [**Pool Heating**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pool-heating) | `1.0.1` | Controls a pool circulation pump from pool and solar collector temperatures. |
+| [**Pressure Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pressure-monitor) | `1.1.2` | Checks binary pipe pressure while the master station runs and can stop irrigation when pressure is missing. |
+| [**Pressurizer**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pressurizer) | `1.0.1` | Pre-runs the master pump to build pressure before selected irrigation stations start. |
+| [**Proto**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-proto) | `1.0.1` | Provides a minimal working example and starting point for developing OSPy plug-ins. |
+| [**Pulse Output Test**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-pulse) | `1.0.1` | Pulses a selected OSPy station at 1 Hz for a bounded valve-location test. |
+| [**Real Time and NTP time**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-real-time) | `1.0.2` | Synchronizes system time with NTP and supported I2C real-time clocks. |
+| [**Relay Test**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-relay) | `1.0.1` | Runs a bounded test of the OSPy relay output. |
+| [**Remote FTP Control**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-remote-ftp-control) | `1.0.1` | Exchanges command and status files through FTP for legacy remote control of OSPy. |
+| [**Remote Notifications**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-remote-notifications) | `1.0.1` | Sends OSPy status and event notifications to a configured remote PHP and SQL web service. |
+| [**RS485 Communication**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-rs485-communication) | `1.0.4` | Provides a central RS485 worker and FIFO rs485_queue for OSPy plug-ins, with Waveshare CH343G auto-detection, status monitoring and adapter testing. |
+| [**Shelly Cloud Integration**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-shelly-cloud-integrator) | `1.0.10` | Loads and caches configured Shelly device states from the Shelly Cloud API for OSPy and other plug-ins. |
+| [**Signaling Examples**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-signaling-examples) | `1.0.1` | Demonstrates OSPy and plug-in signal subscriptions and records received events. |
+| [**SMS Modem**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-sms-adj) | `1.0.1` | Receives authorized SMS commands through a Gammu-compatible modem and returns OSPy status by SMS. |
+| [**Speed Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-speed-monitor) | `1.0.1` | Measures and logs Internet ping, download and upload performance at scheduled intervals. |
+| [**System Debug Information**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-debug) | `1.0.2` | Displays, downloads and clears the OSPy technical debug log. |
+| [**System Information**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-info) | `1.0.2` | Displays operating-system, hardware, network, process, storage, USB, serial and optional I2C information. |
+| [**System Update**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-update) | `1.2.10` | Checks, installs and safely rolls back OSPy updates from stable or beta Git branches with backup and watchdog protection. |
+| [**System Watchdog**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-system-watchdog) | `1.0.1` | Configures and monitors the Raspberry Pi hardware watchdog to recover from system lockups. |
+| [**Telegram Bot**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-telegram-bot) | `1.0.2` | Sends Telegram notifications and accepts a limited set of OSPy control commands from subscribed chats. |
+| [**Temperature Switch**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-temperature-switch) | `1.0.1` | Starts and stops OSPy programs from configured temperature sources and hysteresis limits. |
+| [**Thermostat**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-thermostat) | `1.1.6` | Controls up to 20 OSPy programs from temperature sources, hysteresis limits, operating windows and a heating-water condition. |
+| [**UPS Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-ups-adj) | `1.0.7` | Monitors mains power and can notify, shut down OSPy and switch off a UPS after a sustained outage. |
+| [**Usage Statistics**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-usage-statistics) | `1.0.2` | Downloads and displays anonymized public OSPy usage statistics. |
+| [**Venetian Blind**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-venetian-blind) | `1.2.9` | Controls configured Shelly or compatible blinds, including tilt positions, automation rules and mobile actions. |
+| [**Voice Notification**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-voice-notification) | `1.0.1` | Plays scheduled voice announcements before configured OSPy program and station events. |
+| [**Voice Station**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-voice-station) | `1.0.1` | Queues and plays audio when station outputs change, regardless of what triggered the station. |
+| [**Voltage and Temperature Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-volt-temp-da) | `1.0.1` | Measures and logs voltages or LM35 temperatures through a PCF8591 I2C converter. |
+| [**Water Consumption Counter**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-water-consumption-counter) | `1.2.8` | Estimates and reports water consumption from configured station flow rates and master-station runtime. |
+| [**Water Meter**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-water-meter) | `1.2.2` | Measures pulse-output water meters through a PCF8583 counter with live flow, history, CSV and optional SQL logging. |
+| [**Water Tank Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-tank-monitor) | `1.1.2` | Measures ultrasonic tank level and volume, blocks irrigation on low water and exposes tank provider actions. |
+| [**Weather Dashboard**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-dashboard) | `1.0.3` | Displays selected OSPy sensor and plug-in values as configurable gauges or text. |
+| [**Weather Stations**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-stations) | `1.0.1` | Displays selected OSPy sensor and plug-in values as configurable gauges or text. |
+| [**Weather-based Rain Delay**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-rain-delay) | `1.0.1` | Sets OSPy rain delay from measured or Netatmo rainfall and configured weather thresholds. |
+| [**Weather-based Water Level**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-water-level) | `1.1.3` | Calculates hourly OSPy water-level adjustment from weather balance, Zimmerman or evapotranspiration methods. |
+| [**Weather-based Water Level Netatmo**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-weather-based-water-level-netatmo) | `1.0.1` | Adjusts OSPy water level using rainfall history from a configured Netatmo rain module. |
+| [**Webcam Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-webcam) | `1.0.1` | Captures and serves snapshots from a Linux USB webcam using fswebcam. |
+| [**Wind Speed Monitor**](https://github.com/martinpihrt/OSPy-plugins/wiki/Plugin-wind-monitor) | `1.2.5` | Measures wind through PCF8583 or Modbus sensors and can log, notify or run safety actions. |
 <!-- plugin-table:end -->

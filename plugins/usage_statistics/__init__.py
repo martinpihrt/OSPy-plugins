@@ -254,3 +254,19 @@ class status_page(ProtectedPage):
         get_checker().update_statistics(force=True)
 
         raise web.seeother(plugin_url(status_page), True)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('usage_statistics', enabled=True, running=alive(checker), state=state,
+                    data=dict(worker_values(checker, ('updated', 'pageOKstate')), record_count=len(checker.status.get('records', [])) if checker is not None else 0), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Last public-statistics download state, timestamp and record count; no installation identifiers or network request.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

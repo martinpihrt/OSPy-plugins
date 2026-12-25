@@ -198,7 +198,7 @@ class ThermostatInterfaceTests(unittest.TestCase):
         help_template = (PLUGIN / 'templates' / 'thermostat_help.html').read_text(
             encoding='utf-8')
         self.assertEqual(model.MAX_THERMOSTATS, 20)
-        self.assertEqual(manifest['version'], '1.1.5')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 1, 5))
         self.assertIn('Up to 20 thermostats', readme)
         self.assertIn('Overnight windows', readme)
         self.assertIn('heating-water temperature', readme)

@@ -1071,3 +1071,19 @@ class status_json(ProtectedPage):
 class help_page(ProtectedPage):
     def GET(self):
         return self.plugin_render.irrigation_safety_help()
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_error', 'provider_errors', 'safety_actions', 'notification_errors'), health_lock)
+    return snapshot('irrigation_safety', enabled=plugin_options.get('mode', 'off') != 'off', running=alive(safety_worker), state=state,
+                    data=dict(select(safety_worker.current if safety_worker is not None else {}, ('updated', 'mode', 'flow_lpm', 'flow_status', 'active_stations', 'expected_minimum', 'expected_maximum', 'pressure', 'pressure_status', 'tank', 'tank_unit', 'tank_status', 'bypass', 'learning')), incidents=[select(item, ('id', 'code', 'latched', 'condition_active', 'opened_at', 'acknowledged', 'last_seen')) for item in list(plugin_options.get('incidents', {}).values())[:256]]), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Protection mode, flow, pressure, tank level, active stations, expected flow range, bypass and incident states.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

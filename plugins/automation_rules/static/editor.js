@@ -411,7 +411,7 @@
             }
             var delivery = ('serviceWorker' in navigator) ?
                 navigator.serviceWorker.register(
-                    '/plugins/automation_rules/static/browser_sw.js?v=1.1.4'
+                    '/plugins/automation_rules/static/browser_sw.js?v=1.1.5'
                 ).then(function (registration) {
                     return registration.showNotification(
                         window.automationRuleText.browserTestTitle,

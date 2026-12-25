@@ -383,3 +383,19 @@ class status_page(ProtectedPage):
             return self.plugin_render.system_info(get_cpu())
 
         return self.plugin_render.system_info(get_overview())
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('system_info', enabled=True, running=None, state=state,
+                    data={'system': platform.system(), 'release': platform.release(), 'python': platform.python_version(), 'machine': platform.machine()}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='System name, release, machine architecture and Python version; no I2C scan or OS commands.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

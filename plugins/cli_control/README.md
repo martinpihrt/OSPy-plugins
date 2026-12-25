@@ -33,5 +33,8 @@ Plugin setup
   Stop Command for all stations.
 
 * Status:  
-  Status window from the plugin.  
+  Status window from the plugin.
 
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `cli_control__status` with the `read` permission and empty arguments `{}`. Enabled state and last command execution time; no commands or command output are exposed. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

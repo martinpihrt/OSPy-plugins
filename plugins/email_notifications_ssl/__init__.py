@@ -1185,3 +1185,19 @@ class settings_json(ProtectedPage):
             return json.dumps(email_options)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error'), health_lock)
+    return snapshot('email_notifications_ssl', enabled=True, running=alive(email_sender), state=state,
+                    data={'signals_connected': signals_connected}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Mail worker availability, connected signals and last delivery/error timestamps; no messages or credentials.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

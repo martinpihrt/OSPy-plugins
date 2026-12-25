@@ -42,3 +42,7 @@ reports the registered receiver count and last received signal.
 * signal('hass_plugin_update')<br>
 * signal('core_30_sec_tick')<br>
 * signal('air_temp_humi_plugin_update')<br>
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `signaling_examples__status` with the `read` permission and empty arguments `{}`. Last observed signal name and count of connected signal handlers. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

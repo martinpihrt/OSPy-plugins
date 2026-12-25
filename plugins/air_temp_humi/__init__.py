@@ -428,6 +428,8 @@ def mcp_status():
 
 
 def mcp_register(register):
+    register(name='ds18b20', description='Read all six cached DS18B20 temperature channels (DS1 to DS6), enabled flags, labels, Celsius units, timestamps and validity.',
+             handler=mcp_ds18b20, schema={'type': 'object', 'properties': {}, 'additionalProperties': False}, permission='read')
     register(name='status', description='Read cached DHT temperature/humidity and six DS18B20 channels with units, sample times and freshness; no hardware polling.',
              handler=mcp_status, schema={'type': 'object', 'properties': {}, 'additionalProperties': False}, permission='read')
 
@@ -1390,3 +1392,12 @@ class log_sql_csv(ProtectedPage):  # save log file from database as csv file typ
         web.header('Content-type', 'text/csv') # https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types
         web.header('Content-Disposition', 'attachment; filename="{}"'.format(filename))
         return data
+
+def mcp_ds18b20():
+    """All six DS channels, including unavailable and individually disabled probes."""
+    result = mcp_status()
+    result['readings'] = result['readings'][2:]
+    for index, reading in enumerate(result['readings'], 1):
+        reading['channel'] = index
+        reading['probe'] = 'DS{}'.format(index)
+    return result

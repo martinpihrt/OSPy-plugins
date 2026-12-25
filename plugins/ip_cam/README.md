@@ -108,3 +108,7 @@ Troubleshooting
 * If IP Cam JPG/GIF is selected as the OSPy home page image source and the plug-in is not installed or no cached image exists, OSPy falls back to the uploaded station image and then to the default no-image picture.
 
 The MJPEG stream is proxied through OSPy so the camera username and password are not embedded in the browser image URL.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `ip_cam__status` with the `read` permission and empty arguments `{}`. Per-camera configured state, last download, HTTP status, response time, resolution, image size and success/error counts; no URLs, credentials or images. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

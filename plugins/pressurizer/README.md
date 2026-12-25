@@ -49,4 +49,8 @@ Plugin setup
 * Status:  
   Status window from the plugin.
 
-Visit [Martin Pihrt blog](https://pihrt.com). for more information.  
+Visit [Martin Pihrt blog](https://pihrt.com). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `pressurizer__status` with the `read` permission and empty arguments `{}`. Cached pressurizer relay state and last check/activation/error timestamps. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

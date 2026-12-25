@@ -41,4 +41,8 @@ Plugin setup
   Enable scheduler  
   Disable Scheduler  
 * Status:  
-  Status window from the plugin.   
+  Status window from the plugin.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `button_control__status` with the `read` permission and empty arguments `{}`. Button polling availability, last successful I2C poll and cached LED output bitmap. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

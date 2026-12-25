@@ -62,5 +62,8 @@ Plugin setup
   Type  delay duration in hours (minimum is 0, maximum is 96 hours).
 
 * Status:  
-  Status window from the plugin.  
+  Status window from the plugin.
 
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `weather_based_rain_delay__status` with the `read` permission and empty arguments `{}`. Last rain detection/check, selected weather source and enabled state; no weather request or rain-delay change. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

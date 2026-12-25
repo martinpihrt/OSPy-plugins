@@ -40,3 +40,7 @@ Plugin setup
   Status window from the plugin.
 
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-raspberry-pi-plugin-ospy-mereni-teploty-pomoci-ds18b20). for more information HW board with DS18B20 probe.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `photovoltaic_boiler__status` with the `read` permission and empty arguments `{}`. Cached boiler temperature in Celsius, regulation-enabled state, selected output and current regulation state. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

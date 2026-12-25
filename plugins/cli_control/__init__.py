@@ -377,3 +377,19 @@ class log_csv(ProtectedPage):
         except Exception:
             log.error(NAME, _('CLI Control plug-in error in log_csv GET:\n') + traceback.format_exc())
             return _('Error while generating CSV log file. Please check system log for details.')
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('cli_control', enabled=plugin_options.get('use_control', False), running=None, state=state,
+                    data=select(command_state, ('last_run',)), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Enabled state and last command execution time; no commands or command output are exposed.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

@@ -40,4 +40,8 @@ Plugin setup
 * Upload sound file:  
   file must be in mp3 or wav format!
 
-Visit [Martin Pihrt's blog](https://pihrt.com). for more information.  
+Visit [Martin Pihrt's blog](https://pihrt.com). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `voice_notification__status` with the `read` permission and empty arguments `{}`. Worker/playback timestamps, configured volume and stopped state; does not play audio or expose queued announcements. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

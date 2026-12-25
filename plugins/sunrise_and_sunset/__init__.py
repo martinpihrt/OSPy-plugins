@@ -1273,3 +1273,19 @@ class fetch_data(ProtectedPage):
     def GET(self):
         web.header("Content-Type", "application/json")
         return json.dumps(plugin_data(web.input())) # ex: http://ip:port/plugins/sunrise_and_sunset/fetch_data?date=2024-08-29
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_calculation', 'scheduled_programs', 'last_error'), health_lock)
+    return snapshot('sunrise_and_sunset', enabled=plugin_options.get('use_astro', False), running=alive(checker), state=state,
+                    data={'sunrise': str(checker.sunrise) if checker is not None else None, 'sunset': str(checker.sunset) if checker is not None else None}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached sunrise/sunset, last calculation and number of scheduled programs.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

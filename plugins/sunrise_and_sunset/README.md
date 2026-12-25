@@ -64,3 +64,7 @@ Script injection
 -----------
 Plugin adds display of sunrise and sunset times in the homepage schedule (javascript injection).
 https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/sunrise_and_sunset/static/images/sun_home.png
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `sunrise_and_sunset__status` with the `read` permission and empty arguments `{}`. Cached sunrise/sunset, last calculation and number of scheduled programs. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

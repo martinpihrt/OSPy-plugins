@@ -55,5 +55,8 @@ If the set range is the same (for example from 0 to 0) then the color will not b
   Same setting as in temperature.  
 
 ### This part needs correct setuped OSPy sensors
-  Same setting as in temperature.  
+  Same setting as in temperature.
 
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `weather_stations__status` with the `read` permission and empty arguments `{}`. Configured channels with cached source snapshots and native OSPy sensor values. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

@@ -3,7 +3,7 @@ $def with(plugin_options, data, error='')
 $var title: $_('Irrigation Safety')
 $var page: plugins
 
-<link href="/plugins/irrigation_safety/static/irrigation_safety.css?v=1.0.0" rel="stylesheet" type="text/css">
+<link href="/plugins/irrigation_safety/static/irrigation_safety.css?v=1.0.1" rel="stylesheet" type="text/css">
 <script>
 window.irrigationSafetyConfig = {
     statusUrl: $:json.dumps(plugins.plugin_url('irrigation_safety.status_json'), ensure_ascii=False),
@@ -18,7 +18,7 @@ window.irrigationSafetyConfig = {
     }
 };
 </script>
-<script src="/plugins/irrigation_safety/static/irrigation_safety.js?v=1.0.0"></script>
+<script src="/plugins/irrigation_safety/static/irrigation_safety.js?v=1.0.1"></script>
 
 <div id="plugin">
     <div class="title">$_('Irrigation Safety')</div>

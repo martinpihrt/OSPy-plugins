@@ -37,3 +37,7 @@ Local files are stored in the OSPy plug-in data directory as `state.json`, the b
 ## Diagnostics
 
 The OSPy diagnostics page calls `health()`. It reports worker state, whether at least one configured meter is online, the last successful read, the latest error and per-meter source/status details. Connection errors are also written to the OSPy event log.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `energy_meter__status` with the `read` permission and empty arguments `{}`. All electricity meters: per-phase power, import/export energy, tariff cost and availability. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

@@ -91,3 +91,7 @@ The LCD controller is re-initialized at the start of each display cycle without 
 [![](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/lcd_display/static/images/pcf8574_map.png?raw=true)](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/lcd_display/static/images/pcf8574_map.png)    
 
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/arduino-uno-deska-i2c-lcd-16x2). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `lcd_display__status` with the `read` permission and empty arguments `{}`. Both cached LCD lines, blocked-update state, last write and I2C error timestamps. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

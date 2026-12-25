@@ -62,6 +62,20 @@ class MCPPluginIntegrationTests(unittest.TestCase):
         self.m.plugin_options['use_footer'] = True
         self.m.plugin_options['oauth_enabled'] = False
 
+    def test_read_discovery_keeps_diagnostics_and_core_state_unchanged(self):
+        from ospy import webpages
+        before = (options.scheduler_enabled, options.manual_mode, list(plugins.running()))
+        initial = self.m.health()
+        self.assertEqual(initial['status'], 'ok')
+        self.assertIsNone(self.m._worker)
+        self.m.discover()
+        report = self.m.tools().execute('mcp_server__status', {}, lambda permission: permission == 'read')
+        self.assertEqual(report['data']['listener_state'], 'disabled')
+        self.assertIsNone(self.m._worker)
+        self.assertEqual(self.m.health(), initial)
+        self.assertIsInstance(webpages._system_health_data(), dict)
+        self.assertEqual(before, (options.scheduler_enabled, options.manual_mode, list(plugins.running())))
+
     def test_native_reads_and_versions(self):
         tools = self.m.tools()
         self.assertEqual(len(tools.entries), 18)

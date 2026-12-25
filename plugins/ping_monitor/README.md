@@ -54,4 +54,8 @@ Plugin setup
   Year filter      
 
 * Status:  
-  Status window from the plugin.  
+  Status window from the plugin.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `ping_monitor__status` with the `read` permission and empty arguments `{}`. All three cached server reachability flags and last polling/error timestamps; no new pings or restart. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

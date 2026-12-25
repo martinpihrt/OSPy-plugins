@@ -99,3 +99,7 @@ Commands
 ## Example
 [![](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone1.png?raw=true)](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone1.png)
 [![](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone2.png?raw=true)](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone2.png)
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `telegram_bot__status` with the `read` permission and empty arguments `{}`. Cached bot connection, polling and message timestamps; no bot tokens, chats or message contents. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

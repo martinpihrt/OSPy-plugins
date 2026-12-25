@@ -1015,4 +1015,20 @@ class blind_status_json(ProtectedPage):
                 data.append(sender.status['bstatus'][i])
             except Exception:
                 data.append(_('unknown state'))
-        return json.dumps(data)        
+        return json.dumps(data)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_status', 'last_error'), health_lock)
+    return snapshot('venetian_blind', enabled=plugin_options.get('use_control', False), running=alive(sender), state=state,
+                    data=worker_values(sender, ('details', 'automation')), measured=False, max_age=300, observed=state.get('last_status'),
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Per-blind cached reachable/position/movement states and wind/temperature automation status; no blind URLs or control.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

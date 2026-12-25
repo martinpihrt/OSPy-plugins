@@ -47,5 +47,7 @@ Server setup
   user="user name SQL server"  
   pass="password SQL server" 
   db="ospy" name of table on the SQL server
-  
-  
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `remote_notifications__status` with the `read` permission and empty arguments `{}`. Worker availability and last send/check/error timestamps; no destination credentials or response body. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

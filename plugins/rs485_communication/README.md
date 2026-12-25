@@ -91,3 +91,7 @@ Frames, fixed-length reads and delimiter reads are bounded to 65,536 bytes and t
 ## Adapter test limitation
 
 Opening the USB serial port confirms OS/driver/permissions and serial configuration. It cannot prove RS485 A/B wiring or a slave response without transmitting a protocol-specific request. Protocol-specific tests belong in the dependent device plug-in.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `rs485_communication__status` with the `read` permission and empty arguments `{}`. Cached active port, serial transaction/byte counters, queue depths/completions/failures and last test/communication result. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

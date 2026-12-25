@@ -27,3 +27,7 @@ The static files will be made accessible automatically at the following location
 All *.md files in the docs directory will be visible in the help page.
 The README.md (if available) will be the first entry in the help page
 and might be used in the future as a description for plug-in browsing.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `proto__status` with the `read` permission and empty arguments `{}`. Example plugin worker availability and cached cycle counter. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

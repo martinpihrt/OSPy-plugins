@@ -52,3 +52,7 @@ The hardware should be connected as follows (with separate I2C Bus for higher vo
 
 
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/pcf-8591-4xad-1xda-na-i2c-arduino-raspberry-pi). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `volt_temp_da__status` with the `read` permission and empty arguments `{}`. All four ADC voltages/LM35 temperatures and raw values, plus configured DAC output. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

@@ -1,5 +1,13 @@
 # OSPy-plugins Changelog
 
+December 25 2026
+----------------
+- Read-only MCP integration for all 66 official plugins<br/>
+Added explicit cached read tools to every plugin, individual sensor availability, a dedicated six-channel DS18B20 command, credential-free telemetry fields, and a complete command reference. All affected plugin patch versions and browser asset keys were increased; existing control behavior is preserved.
+
+- CI regression checks<br/>
+Check the minimum Wind Monitor and Water Meter releases containing inline I2C validation instead of rejecting newer plugin versions. Existing inline-alert behavior checks remain required.
+
 December 24 2026
 ----------------
 - MCP Server v1.1.3, Air Temperature and Humidity Monitor v1.0.8, Wind Speed Monitor v1.2.4<br/>

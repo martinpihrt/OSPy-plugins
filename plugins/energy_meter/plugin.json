@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "energy_meter",
   "name": "Energy Meter",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Monitors Shelly three-phase electricity meters and stores import, export, tariff, cost and solar calculations.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

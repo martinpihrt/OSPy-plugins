@@ -50,3 +50,7 @@ After a successful update, optional restart uses OSPy's `helpers.reboot()`. Befo
 ## Testing
 
 The regression tests exercise scheduling, monthly edge cases, APT output parsing, exact exclusions, package-name validation, safe command construction, transaction inspection, manifest metadata and documentation. Commands that would modify Linux are mocked or tested as pure argument construction; the automated suite never runs a real update or reboot.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `linux_system_updater__status` with the `read` permission and empty arguments `{}`. Cached package-update phase, last/next check, last update and reboot-required flag; no execution or package output. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

@@ -52,3 +52,7 @@ The hardware should be connected as follows:
 <a href="/plugins/ups_adj/static/images/schematics.png"><img src="/plugins/ups_adj/static/images/schematics.png" width="100%"></a>
 
 Recommend using optocoupler between GPIO and UPS. Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-zavlazovani-zahrady). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `ups_adj__status` with the `read` permission and empty arguments `{}`. Mains state, shutdown countdown and monitoring/freshness state. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

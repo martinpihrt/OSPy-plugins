@@ -140,7 +140,7 @@ class UPSMonitorTests(unittest.TestCase):
         self.assertIn('without shutting down OSPy', readme)
 
         manifest = json.loads((PLUGIN / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.0.6')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 0, 6))
 
 
 if __name__ == '__main__':

@@ -459,3 +459,19 @@ class settings_json(ProtectedPage):
             return json.dumps(safe_settings_json())
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_send', 'last_error'), health_lock)
+    return snapshot('remote_notifications', enabled=remote_options.get('use', False), running=alive(remote_sender), state=state,
+                    data={}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Worker availability and last send/check/error timestamps; no destination credentials or response body.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

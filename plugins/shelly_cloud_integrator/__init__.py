@@ -1729,11 +1729,12 @@ def format_timestamp(timestamp):                                  # Convert time
 
 
 def update_or_add_device(self, payload):                          # Add or update payload to devices
+    payload = dict(payload, mcp_observed_at=time.time())
     # Find exist device by ID
-    for device in self.devices:
+    for index, device in enumerate(self.devices):
         if device['id'] == payload['id']:
             # update all values device hodnoty zaĹ™Ă­zenĂ­
-            device.update(payload)
+            self.devices[index] = dict(device, **payload)
             return
     # If device not exist add to list
     self.devices.append(payload)
@@ -1928,3 +1929,54 @@ class _ShellyDevices():
         ]
 
 shelly_devices = _ShellyDevices()
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_success', 'last_error'), health_lock)
+    return snapshot('shelly_cloud_integrator', enabled=True, running=alive(sender), state=state,
+                    data={'devices': mcp_device_values()}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='All Shelly devices, temperatures including addon DS probes, humidity, power, energy, voltage, battery, inputs and outputs.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')
+
+def mcp_device_values():
+    from plugins.mcp_server.readonly import alive, select, snapshot
+    result = []
+    worker = sender
+    configured = {str(identifier): bool(plugin_options.get('use_sensor', [])[index])
+                  for index, identifier in enumerate(plugin_options.get('sensor_id', [])[:256])
+                  if index < len(plugin_options.get('use_sensor', []))}
+    cached = {str(device.get('id')): device for device in
+              list(worker.devices if worker is not None else [])[:256]}
+    for index, identifier in enumerate(plugin_options.get('sensor_id', [])[:256]):
+        device = dict(cached.get(str(identifier), {}))
+        device['id'] = identifier
+        labels = plugin_options.get('sensor_label', [])
+        if index < len(labels):
+            device['label'] = labels[index]
+        # A failed request invalidates just this device, not another one's sample.
+        failed = bool(worker._request_failures.get(identifier)) if worker is not None else False
+        current = snapshot('shelly_cloud_integrator', enabled=configured.get(str(identifier), False),
+            running=alive(worker), observed=device.get('mcp_observed_at'), measured=True,
+            max_age=max(60, float(plugin_options.get('request_interval', 5)) * 3),
+            state={'last_error': time.time() if failed or not device.get('online') else 0},
+            data=select(device, ('temperature', 'humidity', 'illuminance', 'voltage', 'voltages',
+                'current', 'power_factor', 'energy', 'returned_energy', 'total_power',
+                'total_energy', 'total_returned_energy', 'battery', 'rssi', 'output', 'power', 'retpower')),
+            units={'temperature': 'C' if options.temp_unit == 'C' else 'F', 'humidity': '%',
+                'illuminance': 'lx', 'voltage': 'V', 'voltages': 'V', 'current': 'A',
+                'power': 'W', 'retpower': 'W', 'total_power': 'W', 'energy': 'kWh',
+                'returned_energy': 'kWh', 'total_energy': 'kWh', 'total_returned_energy': 'kWh',
+                'battery': '%', 'rssi': 'dBm'})
+        if current['enabled'] and not device.get('online'):
+            current['status'] = 'offline'
+        current.update(select(device, ('id', 'label', 'online', 'hw', 'gen', 'ip')))
+        result.append(current)
+    return result

@@ -1416,3 +1416,19 @@ class state_json(ProtectedPage):
             return json.dumps(data)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error', 'last_radar_timestamp'), health_lock)
+    return snapshot('chmi', enabled=plugin_options.get('enabled', False), running=alive(checker), state=state,
+                    data=worker_values(checker, ('state', 'red', 'green', 'blue')), measured=True, max_age=1800,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached rain detection, red/green/blue intensity and last radar timestamp.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

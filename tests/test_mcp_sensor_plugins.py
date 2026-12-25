@@ -23,7 +23,7 @@ def namespace(owner):
     tree = ast.parse((ROOT / owner / "__init__.py").read_text(encoding="utf-8"))
     names = {"mcp_status", "mcp_register"}
     if owner == "air_temp_humi":
-        names |= {"record_dht_sample", "record_dht_error", "DS18B20_store_valid_values"}
+        names |= {"record_dht_sample", "record_dht_error", "DS18B20_store_valid_values", "mcp_ds18b20"}
     if owner == "wind_monitor":
         names.add("record_mcp_sample")
     functions = [

@@ -27,19 +27,22 @@ class SelectableI2cAddressUiTests(unittest.TestCase):
                 self.assertIn('class="alert" role="alert"', template)
                 self.assertIn('$validation_error', template)
 
-    def test_inline_alert_release_versions_are_incremented(self):
-        expected = {
+    def test_inline_alert_minimum_release_versions_are_preserved(self):
+        minimum_versions = {
             'wind_monitor': '1.2.3',
             'water_meter': '1.2.1',
         }
-        for plugin, version in expected.items():
+        for plugin, version in minimum_versions.items():
             with self.subTest(plugin=plugin):
                 manifest = json.loads(
                     (ROOT / 'plugins' / plugin / 'plugin.json').read_text(
                         encoding='utf-8-sig'
                     )
                 )
-                self.assertEqual(manifest['version'], version)
+                # Later releases must retain the inline validation fix.
+                current = tuple(int(part) for part in manifest['version'].split('.'))
+                minimum = tuple(int(part) for part in version.split('.'))
+                self.assertGreaterEqual(current, minimum)
 
 
 if __name__ == '__main__':

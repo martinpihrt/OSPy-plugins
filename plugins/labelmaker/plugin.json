@@ -3,7 +3,7 @@
   "id": "labelmaker",
   "name": "Label Maker",
   "menu": "Package: Label Maker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Generates EAN13 barcodes and configurable QR code images.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/labelmaker",

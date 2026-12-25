@@ -50,3 +50,7 @@ The crop coefficient describes the vegetation, irrigation efficiency accounts fo
 - A temporary data failure after a successful calculation retains only the last successful result from the same method and marks it as stale.
 
 The plug-in declares network and system permissions, uses the shared OSPy worker lifecycle, removes its callback, footer and adjustment during shutdown, and reports its latest calculation through the Diagnostics health interface.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `weather_based_water_level__status` with the `read` permission and empty arguments `{}`. Last water-adjustment percentage, method, rain/water balance, daily calculation rows and missing/stale-data flags. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

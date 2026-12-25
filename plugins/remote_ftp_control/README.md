@@ -40,6 +40,8 @@ Server setup
   <a href="https://github.com/martinpihrt/OSPy-PHPfileFTP/archive/master.zip">download PHP for Remote FTP Control.zip files from github</a>
 * On the WEB server we places files as in imagge:  
   <a href="/plugins/remote_ftp_control/static/images/web.png"><img src="/plugins/remote_ftp_control/static/images/web.png" width="100%"></a>
-* On the WEB server use .htaccess and .htpasswd files for secured login for your OSPy control.  
+* On the WEB server use .htaccess and .htpasswd files for secured login for your OSPy control.
 
+## MCP read access
 
+Activate this plugin together with MCP Server to expose `remote_ftp_control__status` with the `read` permission and empty arguments `{}`. Cached FTP connection and last transfer/error timestamps; no FTP location, credentials or remote commands. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

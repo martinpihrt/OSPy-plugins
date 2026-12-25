@@ -42,4 +42,8 @@ Plugin setup
   Relay 16 plug-in: 2018-06-06 10:35:08 Setings Relay Output 22 to HIGH (Station 1 ON).  
   Relay 16 plug-in: 2018-06-06 10:35:28 Setings Relay Output 22 to LOW  (Station 1 OFF).  
 
-Visit [Martin Pihrt's blog](https://pihrt.com). for more information.  
+Visit [Martin Pihrt's blog](https://pihrt.com). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `relay_16__status` with the `read` permission and empty arguments `{}`. Configured relay count/polarity, station activation states, active relay count and hardware-ready flag; no GPIO reads/writes. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

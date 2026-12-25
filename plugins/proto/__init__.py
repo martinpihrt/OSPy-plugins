@@ -254,3 +254,19 @@ class settings_json(ProtectedPage):
             return json.dumps(plugin_options)                 # Return plugin_options as json file
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'counter', 'last_error'), health_lock)
+    return snapshot('proto', enabled=True, running=alive(sender), state=state,
+                    data={'counter': state.get('counter')}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Example plugin worker availability and cached cycle counter.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

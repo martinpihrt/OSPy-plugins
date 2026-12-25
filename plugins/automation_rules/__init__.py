@@ -29,7 +29,7 @@ NAME = 'Automation Rules'
 MENU = _('Package: Automation Rules')
 LINK = 'settings_page'
 MAX_RULES = 100
-SCRIPT_PATH = 'automation_rules/static/automation_rules.js?v=1.1.4'
+SCRIPT_PATH = 'automation_rules/static/automation_rules.js?v=1.1.5'
 
 plugin_options = PluginOptions(NAME, {
     'enabled': False,
@@ -1170,7 +1170,12 @@ def evaluate_once(test_mode=None):
         _test_states = states
     else:
         save_states(states)
+    public_rules = {rule['id']: dict(id=rule['id'], name=rule['name'], enabled=rule['enabled'],
+                    state={key: states.get(rule['id'], {}).get(key) for key in
+                           ('active', 'available', 'pending_since', 'last_triggered', 'last_sent', 'last_changed')})
+                    for rule in rules[:MAX_RULES]}
     with health_lock:
+        health_state['mcp_rules'] = public_rules
         health_state['last_cycle'] = time.time()
         if not cycle_action_error:
             health_state['last_error_message'] = ''
@@ -1548,3 +1553,19 @@ class notifications_json(ProtectedPage):
 class help_page(ProtectedPage):
     def GET(self):
         return self.plugin_render.automation_rules_help()
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_action', 'last_error', 'evaluated_rules', 'active_rules', 'provider_errors', 'control_actions', 'control_errors', 'cycle_starts', 'cycle_stops'), health_lock)
+    return snapshot('automation_rules', enabled=plugin_options.get('enabled', False), running=alive(worker), state=state,
+                    data={'rules': state_copy(health_state, ('mcp_rules',), health_lock).get('mcp_rules', {}), 'cycles': state_copy(cycle_runtime, tuple(cycle_runtime), cycle_lock), 'test_mode': plugin_options.get('test_mode'), 'control_enabled': plugin_options.get('control_enabled')}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Per-rule enabled/active states from the last evaluation, running cycles, test mode and action/error counters.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

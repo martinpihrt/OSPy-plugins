@@ -78,3 +78,7 @@ Snímače
 S1: 21.3 C
 S2: Kontakt spojený
 S3: 68 cm (100 %)
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `email_notifications__status` with the `read` permission and empty arguments `{}`. Mail worker availability and last delivery/error timestamps; no addresses, queued messages or SMTP credentials. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

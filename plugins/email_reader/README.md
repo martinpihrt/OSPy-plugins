@@ -123,3 +123,7 @@ send_wind
 * Selecting command xx:  
   Sending command in  message body E-mail for run  via selecting.  
   Reboot OS system, Shutdown OS system, Run program 1-8 if exists.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `email_reader__status` with the `read` permission and empty arguments `{}`. Reader availability, polling interval, last mailbox check and message count; no mail contents or commands. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

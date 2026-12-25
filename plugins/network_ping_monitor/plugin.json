@@ -3,7 +3,7 @@
   "id": "network_ping_monitor",
   "name": "Network Ping Monitor",
   "menu": "Package: Network Ping Monitor",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Monitors three network targets through ICMP and optionally logs availability and latency.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/network_ping_monitor",

@@ -928,6 +928,9 @@ def get_data():
             tanks['levelPercent'][channel] = level_percentage
             tanks['levelCm'][channel] = level_cm
             tanks['volumeLiter'][channel] = volume_liter
+            tanks.setdefault('mcp_samples', [None] * 4)[channel] = dict(
+                observed=time.time(), levelCm=level_cm, levelPercent=level_percentage,
+                volumeLiter=volume_liter, voltage=adc_value)
 
         except ValueError as ve:
             VAL_error = True
@@ -1582,3 +1585,36 @@ class log_sql_csv(ProtectedPage):  # save log file from database as csv file typ
         web.header('Content-type', 'text/csv') # https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types
         web.header('Content-Disposition', 'attachment; filename="{}"'.format(filename))
         return data
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error'), health_lock)
+    return snapshot('current_loop_tanks_monitor', enabled=True, running=alive(sender), state=state,
+                    data={'tanks': mcp_tank_values(state)}, measured=False, max_age=300,
+                    units={'levelCm': 'cm', 'volumeLiter': 'L', 'levelPercent': '%', 'voltage': 'V'})
+
+
+def mcp_register(register):
+    register(name='status', description='All four tank levels, percentages, volumes, ADC voltages and channel errors.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')
+
+
+def mcp_tank_values(state):
+    from plugins.mcp_server.readonly import alive, snapshot
+    result = []
+    for index in range(4):
+        failed = bool(tanks.get('channel_error', [False] * 4)[index])
+        sample = tanks.get('mcp_samples', [None] * 4)[index] or {}
+        current = snapshot('current_loop_tanks_monitor',
+            enabled=bool(plugin_options.get('en_tank%d' % (index + 1))), running=alive(sender),
+            state={'last_error': time.time() if failed else 0}, observed=sample.get('observed'),
+            measured=True, max_age=max(30, float(plugin_options.get('measurement_interval', 5)) * 3),
+            data={key: sample.get(key) for key in ('levelCm', 'volumeLiter', 'levelPercent', 'voltage')},
+            units={'levelCm': 'cm', 'volumeLiter': 'L', 'levelPercent': '%', 'voltage': 'V'})
+        current.update(id='tank-%d' % (index + 1), name=plugin_options.get('label%d' % (index + 1)), channel_error=failed)
+        result.append(current)
+    return result

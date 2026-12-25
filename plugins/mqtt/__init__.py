@@ -805,3 +805,19 @@ class settings_json(ProtectedPage):
             return json.dumps(settings)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(_health_state, ('started', 'last_connected', 'last_disconnected', 'last_publish', 'last_error'), _health_lock)
+    return snapshot('mqtt', enabled=plugin_options.get('use_mqtt', False), running=alive(sender), state=state,
+                    data={'connected': bool(flag_connected), 'stations': last_stations}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached broker connection flag, station states and last connection/publish/error timestamps; no broker credentials or payloads.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

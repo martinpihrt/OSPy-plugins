@@ -236,6 +236,8 @@ class EnergyWorker(Thread):
                     interval['currency'] = str(options.get('currency', 'CZK'))
                     states[meter['id']] = state
                     self.status['meters'][meter['id']] = {'label': meter['label'], 'role': meter['role'], 'source': meter['source'], 'online': True, 'power_w': interval['power_w'], 'power_l1_w': interval['power_l1_w'], 'power_l2_w': interval['power_l2_w'], 'power_l3_w': interval['power_l3_w'], 'updated': ended, 'error': ''}
+                    for key in ('import_kwh', 'export_kwh', 'import_l1_kwh', 'import_l2_kwh', 'import_l3_kwh', 'export_l1_kwh', 'export_l2_kwh', 'export_l3_kwh', 'cost', 'income', 'tariff_name', 'import_price', 'export_price'):
+                        self.status['meters'][meter['id']][key] = interval.get(key)
                     if previous:
                         records.append(interval)
                     if interval['counter_reset']:
@@ -428,3 +430,36 @@ def mobile_cards(from_time=None, to_time=None, max_points=400):
     source = 'sql' if options.get('storage') == 'sql' else 'local'
     series, history = mobile_history(selected_history(), meters(), from_time, to_time, max_points, source)
     return [{'id': 'energy', 'kind': 'chart', 'title': _('Energy Meter'), 'metrics': metrics, 'history': history, 'series': series}]
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('energy_meter', enabled=options.get('enabled', False), running=alive(worker), state=state,
+                    data={'meters': mcp_meter_values(), 'currency': options.get('currency'), 'resets': worker_values(worker, ('resets',)).get('resets')}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='All electricity meters: per-phase power, import/export energy, tariff cost and availability.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')
+
+def mcp_meter_values():
+    from plugins.mcp_server.readonly import alive, select, snapshot
+    result = []
+    worker_ref = worker
+    for identifier, meter in list((worker_ref.status.get('meters', {}) if worker_ref is not None else {}).items())[:256]:
+        current = snapshot('energy_meter', enabled=bool(meter.get('online')), running=alive(worker_ref),
+            observed=meter.get('updated'), measured=True,
+            max_age=max(60, float(options.get('sample_interval', 60)) * 3),
+            data=select(meter, ('power_w', 'power_l1_w', 'power_l2_w', 'power_l3_w', 'import_kwh', 'export_kwh',
+                'import_l1_kwh', 'import_l2_kwh', 'import_l3_kwh', 'export_l1_kwh', 'export_l2_kwh', 'export_l3_kwh',
+                'cost', 'income', 'tariff_name', 'import_price', 'export_price')),
+            units={'power_w': 'W', 'power_l1_w': 'W', 'power_l2_w': 'W', 'power_l3_w': 'W',
+                'import_kwh': 'kWh', 'export_kwh': 'kWh', 'cost': options.get('currency'), 'income': options.get('currency')})
+        current.update(dict(id=identifier, **select(meter, ('label', 'role', 'source', 'online', 'pending'))))
+        result.append(current)
+    return result

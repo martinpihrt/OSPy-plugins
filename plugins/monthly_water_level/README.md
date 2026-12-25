@@ -18,3 +18,7 @@ Plugin setup
 
 * Enter an adjustment for January - December:  
   value range is 0-999 (0 = 0% to 999 = 999% water run Time)
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `monthly_water_level__status` with the `read` permission and empty arguments `{}`. All twelve configured monthly water percentages and the most recently applied month/percentage. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

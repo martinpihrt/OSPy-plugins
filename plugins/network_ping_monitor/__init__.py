@@ -678,3 +678,19 @@ class graph_page(ProtectedPage):
             series.append({'ts': timestamp, 'all_up': all_up})
 
         return self.plugin_render.network_ping_monitor_graph(plugin_options, series)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_error'), health_lock)
+    return snapshot('network_ping_monitor', enabled=plugin_options.get('use_ping', False), running=alive(sender), state=state,
+                    data=dict(select(state, ('ping1', 'ping2', 'ping3', 'rtt1', 'rtt2', 'rtt3')), servers={label: select(item, ('ip', 'status', 'last_change')) for label, item in list(servers.items())[:256]}), measured=False, max_age=300,
+                    units={'rtt1': 'ms', 'rtt2': 'ms', 'rtt3': 'ms'})
+
+
+def mcp_register(register):
+    register(name='status', description='All three cached reachability flags, RTTs in milliseconds, server labels/IPs and last-change times; no new pings.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

@@ -54,3 +54,6 @@ OSPy retains the last Run-Now program object after its final interval has ended.
 
 * Command for read status: Defines a custom status address such as `http://192.168.88.213/status`.
 
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `venetian_blind__status` with the `read` permission and empty arguments `{}`. Per-blind cached reachable/position/movement states and wind/temperature automation status; no blind URLs or control. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

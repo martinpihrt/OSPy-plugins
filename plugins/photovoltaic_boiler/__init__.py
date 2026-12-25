@@ -508,3 +508,19 @@ class settings_json(ProtectedPage):
             return json.dumps(plugin_options)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_temperature', 'regulation_enabled', 'output', 'state', 'last_error'), health_lock)
+    return snapshot('photovoltaic_boiler', enabled=plugin_options.get('enabled_a'), running=alive(sender), state=state,
+                    data=select(state, ('last_temperature', 'regulation_enabled', 'output', 'state')), measured=True, max_age=300,
+                    units={'last_temperature': 'C'})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached boiler temperature in Celsius, regulation-enabled state, selected output and current regulation state.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

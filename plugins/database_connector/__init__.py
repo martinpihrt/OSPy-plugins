@@ -802,3 +802,19 @@ class settings_json(ProtectedPage):
             return json.dumps(plugin_options)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error', 'connector_version'), health_lock)
+    return snapshot('database_connector', enabled=plugin_options.get('use', False), running=alive(queue_thread), state=state,
+                    data=dict(select(plugin_options, ('use_buffer', 'queue_size', 'queue_bytes', 'queue_warning_mib', 'queue_max_mib')), dependency_available=is_installed_ok), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Connector availability, buffering state, queued command/byte counts and configured queue size limits.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

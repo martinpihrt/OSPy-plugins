@@ -130,8 +130,8 @@ class ShellyDeviceManagementTemplateTests(unittest.TestCase):
     def test_manifest_and_active_css_use_version_1_0_9(self):
         manifest = json.loads((PLUGIN_ROOT / 'plugin.json').read_text(encoding='utf-8'))
         template = (PLUGIN_ROOT / 'templates' / 'shelly_cloud_integration_devices.html').read_text(encoding='utf-8')
-        self.assertEqual(manifest['version'], '1.0.9')
-        self.assertIn('shelly_cloud_integration.css?v=1.0.9', template)
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 0, 9))
+        self.assertIn('shelly_cloud_integration.css?v=1.0.10', template)
         self.assertTrue((PLUGIN_ROOT / 'static' / 'shelly_cloud_integration.css').is_file())
 
 

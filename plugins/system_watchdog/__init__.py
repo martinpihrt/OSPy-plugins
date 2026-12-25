@@ -333,5 +333,20 @@ class start_page(ProtectedPage):
         run_process(cmd)
         restart(3)
         msg = _('The Watchdog service will now started, OSPy is now restarted (restart started by the Watch-dog plugins), please wait for the page to reload.')
-        return self.core_render.notice(plugin_url(status_page), msg) 
-        
+        return self.core_render.notice(plugin_url(status_page), msg)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_check', 'last_error'), health_lock)
+    return snapshot('system_watchdog', enabled=True, running=alive(checker), state=state,
+                    data=worker_values(checker, ('service_install', 'service_state')), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached watchdog package/service state and last service-check/error timestamps; does not change the service.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

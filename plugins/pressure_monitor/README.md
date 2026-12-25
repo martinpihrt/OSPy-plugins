@@ -51,3 +51,7 @@ The hardware should be connected as follows:
 <a href="/plugins/pressure_monitor/static/images/schematics.png"><img src="/plugins/pressure_monitor/static/images/schematics.png" width="100%"></a>  
 
 Recommend using optocoupler between GPIO and sensor. Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-zavlazovani-zahrady). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `pressure_monitor__status` with the `read` permission and empty arguments `{}`. Cached pressure-switch contact state, last sample and last safety shutdown; this is a contact, not an analog pressure measurement. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

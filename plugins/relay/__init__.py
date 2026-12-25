@@ -100,3 +100,19 @@ def health():
             _('Test duration'): '{} s'.format(TEST_SECONDS),
         },
     }
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('relay', enabled=True, running=None, state=state,
+                    data={'test_running': alive(sender), 'relay_active': bool(outputs.relay_output)}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached relay output and whether the relay test is running; does not activate the relay.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

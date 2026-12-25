@@ -1595,3 +1595,19 @@ class debug_log_csv(ProtectedPage):  # save debug log file from web as csv file 
         web.header('Content-type', 'text/csv') # https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types 
         web.header('Content-Disposition', 'attachment; filename="{}"'.format(filename))
         return data
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_read', 'sensor_error', 'last_error'), health_lock)
+    return snapshot('tank_monitor', enabled=tank_options.get('use_sonic', False), running=alive(sender), state=state,
+                    data=select(status, ('level', 'percent', 'ping', 'volume', 'minlevel', 'maxlevel', 'minlevel_datetime', 'maxlevel_datetime')), measured=True, max_age=300,
+                    units={'level': 'cm', 'percent': '%', 'ping': 'cm', 'volume': 'L'})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached ultrasonic tank level, fill percentage, volume, distance and recorded minimum/maximum levels.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

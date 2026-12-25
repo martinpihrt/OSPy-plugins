@@ -1284,4 +1284,20 @@ class ImapClient: # https://www.timpoulsen.com/2018/reading-email-with-python.ht
         else:
             self.imap.store(msg_id, '+FLAGS', '\\Deleted')
             self.imap.expunge()  
-            log.info(NAME, datetime_string() + ' ' + _('Message has deleted.'))      
+            log.info(NAME, datetime_string() + ' ' + _('Message has deleted.'))
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error', 'last_message_count'), health_lock)
+    return snapshot('email_reader', enabled=plugin_options.get('use_reader', False), running=alive(sender), state=state,
+                    data={'poll_interval_seconds': plugin_options.get('check_int')}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Reader availability, polling interval, last mailbox check and message count; no mail contents or commands.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

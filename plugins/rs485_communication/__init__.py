@@ -1593,3 +1593,19 @@ class ports_json(ProtectedPage):
         web.header('Content-Type', 'application/json; charset=utf-8')
         web.header('Cache-Control', 'no-store')
         return json.dumps(get_serial_ports(), ensure_ascii=False)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('rs485_communication', enabled=plugin_options.get('enabled', False), running=alive(worker), state=state,
+                    data=state_copy(_state, ('status', 'active_port', 'last_scan', 'last_test', 'last_test_ok', 'last_success', 'last_error', 'transactions', 'tx_bytes', 'rx_bytes', 'queue_depth', 'queue_peak', 'queue_completed', 'queue_failed'), _state_lock), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached active port, serial transaction/byte counters, queue depths/completions/failures and last test/communication result.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

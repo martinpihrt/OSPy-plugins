@@ -93,3 +93,7 @@ Plugin setup
 
 * Download now:
   Starts a new radar data download without waiting for the next scheduled update.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `chmi__status` with the `read` permission and empty arguments `{}`. Cached rain detection, red/green/blue intensity and last radar timestamp. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

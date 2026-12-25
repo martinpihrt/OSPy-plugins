@@ -644,3 +644,19 @@ class settings_json(ProtectedPage):
         data['botToken'] = ''
         data['events'] = log.events(NAME)
         return json.dumps(data)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('connected', 'last_poll', 'last_message', 'last_error'), health_lock)
+    return snapshot('telegram_bot', enabled=plugin_options.get('use_plugin', False), running=alive(sender), state=state,
+                    data=select(state, ('connected', 'last_poll', 'last_message')), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached bot connection, polling and message timestamps; no bot tokens, chats or message contents.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

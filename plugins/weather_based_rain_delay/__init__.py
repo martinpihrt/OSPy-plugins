@@ -602,3 +602,19 @@ def health():
         status = 'ok'
         summary = _('Weather-based rain delay is monitoring conditions.')
     return {'status': status, 'summary': summary, 'details': details}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_check', 'last_rain', 'source', 'last_error'), health_lock)
+    return snapshot('weather_based_rain_delay', enabled=plugin_options.get('enabled', False), running=alive(checker), state=state,
+                    data=select(state, ('last_rain', 'source')), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Last rain detection/check, selected weather source and enabled state; no weather request or rain-delay change.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

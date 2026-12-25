@@ -69,3 +69,7 @@ Plugin setup
   Status window from the plugin.  
 
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-sms-ovladani-rpi). for more information.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `sms_adj__status` with the `read` permission and empty arguments `{}`. Cached modem connectivity, signal strength percentage and last polling/error timestamps; no SMS text, numbers or commands. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

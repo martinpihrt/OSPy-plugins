@@ -23,7 +23,7 @@ from .dependencies import DependencyInstaller
 NAME = 'MCP Server'
 MENU = _('Package: MCP Server')
 LINK = 'settings_page'
-VERSION = '1.1.3'
+VERSION = '1.1.4'
 REQUIREMENTS = ('mcp>=1.30,<2', 'uvicorn>=0.35,<1', 'jsonschema>=4.23,<5')
 plugin_options = PluginOptions(NAME, {
     'enabled': False, 'use_footer': True, 'bind': '127.0.0.1', 'port': 8765, 'maximum_seconds': 600,
@@ -213,7 +213,7 @@ def discover():
             if not owner_active(owner):
                 unregister_tools(owner)
         for owner in plugins.running():
-            if owner == 'mcp_server' or owner in _owners:
+            if owner in _owners:
                 continue
             module = plugins.get(owner)
             hook = getattr(module, 'mcp_register', None)
@@ -442,3 +442,19 @@ class consent_page(WebPage):
         from .oauth_ui import consent
         import sys
         return consent(self, sys.modules[__name__], post=True)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('mcp_server', enabled=plugin_options.get('enabled', False), running=alive(_worker.thread) if _worker is not None else False, state=state,
+                    data={'listener_state': _state, 'oauth_enabled': plugin_options.get('oauth_enabled'), 'registered_plugins': sorted(_owners)}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Listener state, OAuth-enabled flag and IDs of plugins with registered MCP tools; no clients, credentials or audit contents.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

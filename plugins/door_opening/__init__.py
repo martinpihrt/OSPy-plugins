@@ -258,3 +258,18 @@ class settings_json(ProtectedPage):
         except:
             return {}
 
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('door_opening', enabled=True, running=None, state=state,
+                    data=dict(select(plugin_options, ('open_output', 'open_time')), test_running=alive(sender)), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Selected output, opening duration and whether an opening is currently in progress.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

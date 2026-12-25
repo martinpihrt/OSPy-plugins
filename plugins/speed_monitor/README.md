@@ -38,3 +38,7 @@ Plugin setup
   
 * Status:  
   Status window from the plugin.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `speed_monitor__status` with the `read` permission and empty arguments `{}`. Last cached ping in milliseconds and upload/download in Mbit/s, test-running state and sample validity; does not start a speed test. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

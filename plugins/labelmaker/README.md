@@ -56,3 +56,7 @@ Plugin setup
  
 * Status:  
   Status window from the plugin.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `labelmaker__status` with the `read` permission and empty arguments `{}`. Last successful generation and code type, dependency-install state; no label contents or generated files. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

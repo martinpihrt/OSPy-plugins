@@ -16,3 +16,7 @@ The hardware should be connected as follows:
 
 Example use relay test plugin:  
 Control Your garage door from OSPy webpages.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `relay__status` with the `read` permission and empty arguments `{}`. Cached relay output and whether the relay test is running; does not activate the relay. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.

@@ -44,3 +44,7 @@ Plugin setup
   The button deletes the total measured consumption values.
 
 The calculation remains an estimate based on configured liters per second and running time. It does not read or verify a physical water meter.
+
+## MCP read access
+
+Activate this plugin together with MCP Server to expose `water_consumption_counter__status` with the `read` permission and empty arguments `{}`. Both master-station accumulated volumes in liters, last reset and recent master runtime; values are estimates, not physical meter readings. Reading uses cached state, does not initiate device/network requests or actions, and never exports credentials. Unavailable or stale measurements are identified explicitly.
