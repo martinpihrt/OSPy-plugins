@@ -17,8 +17,9 @@ class MCPIntegrationTests(unittest.TestCase):
         if importlib.util.find_spec('mcp') is None:
             self.skipTest('Install the MCP plugin requirements for integration tests')
         environment=dict(os.environ,OSPY_CORE_ROOT=str(core),OSPY_PLUGIN_ROOTS=str(ROOT/'plugins'),PYTHONIOENCODING='utf-8')
+        # The isolated Windows run exceeded 330 seconds; keep Linux at 180.
         result=subprocess.run([sys.executable,str(ROOT/'tests/mcp_integration_cases.py'),'-v'],cwd=core,
-            env=environment,text=True,encoding='utf-8',errors='replace',capture_output=True,timeout=180)
+            env=environment,text=True,encoding='utf-8',errors='replace',capture_output=True,timeout=600 if os.name == "nt" else 180)
         self.assertEqual(result.returncode,0,result.stdout+'\n'+result.stderr)
         summary=re.search(r'Ran (\d+) tests? in [^\n]+',result.stderr)
         self.assertIsNotNone(summary,result.stderr)

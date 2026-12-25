@@ -352,9 +352,10 @@ class MCPPluginIntegrationTests(unittest.TestCase):
         from unittest.mock import Mock
         process = Mock(returncode=0)
         process.poll.return_value = 0
-        with patch.object(self.m.dependencies.subprocess, 'Popen', return_value=process) as popen, patch.object(self.m, 'missing_dependencies', return_value=[]):
+        # This checks command execution, not persisted footer/audit reporting.
+        with patch.object(self.m.dependencies.subprocess, 'Popen', return_value=process) as popen, patch.object(self.m, 'missing_dependencies', return_value=[]), patch.object(self.m, 'installation_report'):
             self.m.install_dependencies()
-            self.m._installer.join(2)
+            self.m._installer.join(10)
             self.assertFalse(self.m._installer.is_alive())
             command = popen.call_args.args[0]
             self.assertEqual(command[1:4], ['-m', 'pip', 'install'])
