@@ -81,7 +81,7 @@ export OSPY_MCP_TOKEN
 codex mcp list
 ```
 
-Check `/mcp` in Codex and first check system information and irrigation status. Other native clients must support Streamable HTTP and a custom Bearer header. This plugin does not provide OAuth discovery. The installed Codex CLI accepted the example configuration; real protocol calls were tested with the official SDK client. This does not establish connectivity to your actual domain or hardware.
+Check `/mcp` in Codex and first check system information and irrigation status. Other native clients must support Streamable HTTP and a custom Bearer header. Optional OAuth discovery and ChatGPT authorization are described below. The installed Codex CLI accepted the example configuration; real protocol calls were tested with the official SDK client. This does not establish connectivity to your actual domain or hardware.
 
 ## HTTPS through Nginx, VPN or Cloudflare Tunnel
 
