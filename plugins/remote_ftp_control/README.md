@@ -40,6 +40,8 @@ Server setup
   <a href="https://github.com/martinpihrt/OSPy-PHPfileFTP/archive/master.zip">download PHP for Remote FTP Control.zip files from github</a>
 * On the WEB server we places files as in imagge:  
   <a href="/plugins/remote_ftp_control/static/images/web.png"><img src="/plugins/remote_ftp_control/static/images/web.png" width="100%"></a>
-* On the WEB server use .htaccess and .htpasswd files for secured login for your OSPy control.  
+* On the WEB server use .htaccess and .htpasswd files for secured login for your OSPy control.
 
+## MCP integration
 
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

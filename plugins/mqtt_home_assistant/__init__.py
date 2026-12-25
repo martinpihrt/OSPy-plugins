@@ -1552,3 +1552,19 @@ class settings_json(ProtectedPage):
             return json.dumps(settings)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(_health_state, ('started', 'last_connected', 'last_disconnected', 'last_publish', 'last_discovery', 'last_error'), _health_lock)
+    return snapshot('mqtt_home_assistant', enabled=True, running=alive(sender), state=state,
+                    data={'connected': _is_connected}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached Home Assistant MQTT connection and discovery/publish timestamps; no credentials.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

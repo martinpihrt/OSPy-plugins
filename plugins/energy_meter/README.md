@@ -37,3 +37,7 @@ Local files are stored in the OSPy plug-in data directory as `state.json`, the b
 ## Diagnostics
 
 The OSPy diagnostics page calls `health()`. It reports worker state, whether at least one configured meter is online, the last successful read, the latest error and per-meter source/status details. Connection errors are also written to the OSPy event log.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

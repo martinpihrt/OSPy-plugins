@@ -42,4 +42,8 @@ Plugin setup
   Relay 16 plug-in: 2018-06-06 10:35:08 Setings Relay Output 22 to HIGH (Station 1 ON).  
   Relay 16 plug-in: 2018-06-06 10:35:28 Setings Relay Output 22 to LOW  (Station 1 OFF).  
 
-Visit [Martin Pihrt's blog](https://pihrt.com). for more information.  
+Visit [Martin Pihrt's blog](https://pihrt.com). for more information.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

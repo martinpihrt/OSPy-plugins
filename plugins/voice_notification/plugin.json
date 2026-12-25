@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "voice_notification",
   "name": "Voice Notification",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Plays scheduled voice announcements before configured OSPy program and station events.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

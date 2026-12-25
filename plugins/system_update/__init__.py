@@ -1266,3 +1266,19 @@ def mobile_cards(**_kwargs):
     ]
     return [{'id': 'system_update', 'kind': 'metrics',
              'title': _('System Update'), 'metrics': metrics}]
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_check', 'last_update', 'last_rollback', 'last_email', 'last_error', 'watchdog_mode'), health_lock)
+    return snapshot('system_update', enabled=True, running=alive(checker), state=state,
+                    data=worker_values(checker, ('channel', 'checking', 'can_update', 'can_error', 'can_ownership_error', 'local_hash', 'target_hash', 'ver_date', 'ver_str')), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached update channel, current/target revision, available-update flag, last check/update/rollback; does not contact GitHub or update.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

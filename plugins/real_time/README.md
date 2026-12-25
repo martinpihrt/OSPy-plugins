@@ -38,3 +38,7 @@ The hardware should be connected as follows:
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-gpio-a-i2c-periferie). for more information.
 
 Note: For this plugin neaded enabled I2C bus and SMBus in system.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

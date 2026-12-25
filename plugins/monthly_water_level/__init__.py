@@ -216,3 +216,19 @@ class help_page(ProtectedPage):
             msg = _('An internal error was found in the system, see the error log for more information. The error is in part:') + ' '
             msg += _('monthly_water_level -> help_page GET')
             return self.core_render.notice('/', msg)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error', 'month', 'percent'), health_lock)
+    return snapshot('monthly_water_level', enabled=True, running=alive(checker), state=state,
+                    data={'monthly_percent': [plugin_options.get(i) for i in range(12)]}, measured=False, max_age=300,
+                    units={'monthly_percent': '%'})
+
+
+def mcp_register(register):
+    register(name='status', description='All twelve configured monthly water percentages and the most recently applied month/percentage.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

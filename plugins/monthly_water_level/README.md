@@ -18,3 +18,7 @@ Plugin setup
 
 * Enter an adjustment for January - December:  
   value range is 0-999 (0 = 0% to 999 = 999% water run Time)
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

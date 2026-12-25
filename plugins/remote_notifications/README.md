@@ -47,5 +47,7 @@ Server setup
   user="user name SQL server"  
   pass="password SQL server" 
   db="ospy" name of table on the SQL server
-  
-  
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

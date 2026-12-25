@@ -3,6 +3,8 @@ Shelly Cloud Integration Readme
 
 Tested in Python 3+
 
+Version 1.0.9 translates the HTTP response message before inserting the response status, so the shared language catalog can match the message template.
+
 The plug-in includes a `plugin.json` manifest and reports its worker, Shelly server, configured, loaded and online devices, retry state, latest request and errors through the OSPy system health interface. The cloud authorization key is not included in diagnostics or the settings JSON endpoint.
 
 How to get the latest device status via Shelly Cloud API and curl. Path: https://server_uri/device/status.
@@ -55,4 +57,6 @@ Shelly API:
 * https://shelly-api-docs.shelly.cloud/gen1/
 * https://shelly-api-docs.shelly.cloud/gen2/
 
+## MCP integration
 
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

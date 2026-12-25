@@ -316,3 +316,18 @@ class signal_json(ProtectedPage):
         data['last_signal'] = last_signal
         return json.dumps(data)
 
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('signaling_examples', enabled=True, running=None, state=state,
+                    data={'last_signal': last_signal, 'connected_signals': len(connected_signals)}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Last observed signal name and count of connected signal handlers.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

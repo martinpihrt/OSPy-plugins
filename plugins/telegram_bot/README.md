@@ -99,3 +99,7 @@ Commands
 ## Example
 [![](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone1.png?raw=true)](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone1.png)
 [![](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone2.png?raw=true)](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/telegram_bot/static/images/phone2.png)
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

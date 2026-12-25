@@ -62,5 +62,8 @@ Plugin setup
   Type  delay duration in hours (minimum is 0, maximum is 96 hours).
 
 * Status:  
-  Status window from the plugin.  
+  Status window from the plugin.
 
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

@@ -787,3 +787,19 @@ def health():
         status = 'ok'
         summary = _('Water consumption counter is monitoring master stations.')
     return {'status': status, 'summary': summary, 'details': details}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_master_event', 'last_email', 'last_error'), health_lock)
+    return snapshot('water_consumption_counter', enabled=True, running=alive(sender), state=state,
+                    data={'master_one_liters': float(to_decimal(plugin_options.get('sum_one', 0))), 'master_two_liters': float(to_decimal(plugin_options.get('sum_two', 0))), 'last_reset': plugin_options.get('last_reset'), 'last_master_run_seconds': dict(last_master_run)}, measured=False, max_age=300,
+                    units={'master_one_liters': 'L', 'master_two_liters': 'L'})
+
+
+def mcp_register(register):
+    register(name='status', description='Both master-station accumulated volumes in liters, last reset and recent master runtime; values are estimates, not physical meter readings.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

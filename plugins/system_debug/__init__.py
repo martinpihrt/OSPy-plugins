@@ -216,3 +216,19 @@ class log_page(ProtectedPage):
         web.header('Content-type', content)  
         web.header('Content-Disposition', 'attachment; filename=debuglog.txt')
         return result
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('system_debug', enabled=True, running=None, state=state,
+                    data={'debug_logging_enabled': bool(options.debug_log)}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Technical-debug logging enabled flag; no log-file contents.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

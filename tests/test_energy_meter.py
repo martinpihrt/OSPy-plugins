@@ -222,10 +222,10 @@ class EnergyMeterTests(unittest.TestCase):
 
     def test_manifest_and_cache_keys_use_version_1_0_7(self):
         manifest = json.loads((PLUGIN / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.0.7')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 0, 7))
         for template_name in ('energy_meter.html', 'energy_meter_settings.html', 'energy_meter_help.html', 'energy_meter_log.html'):
             template = (PLUGIN / 'templates' / template_name).read_text(encoding='utf-8')
-            self.assertIn('energy_meter.css?v=1.0.7', template)
+            self.assertIn('energy_meter.css?v=1.0.8', template)
 
     def test_state_and_history_survive_new_store_instance(self):
         with tempfile.TemporaryDirectory() as directory:

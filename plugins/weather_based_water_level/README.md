@@ -50,3 +50,7 @@ The crop coefficient describes the vegetation, irrigation efficiency accounts fo
 - A temporary data failure after a successful calculation retains only the last successful result from the same method and marks it as stale.
 
 The plug-in declares network and system permissions, uses the shared OSPy worker lifecycle, removes its callback, footer and adjustment during shutdown, and reports its latest calculation through the Diagnostics health interface.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

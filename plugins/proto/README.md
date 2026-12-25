@@ -27,3 +27,7 @@ The static files will be made accessible automatically at the following location
 All *.md files in the docs directory will be visible in the help page.
 The README.md (if available) will be the first entry in the help page
 and might be used in the future as a description for plug-in browsing.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

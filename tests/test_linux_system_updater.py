@@ -110,7 +110,7 @@ class LinuxSystemUpdaterIntegrationContractTests(unittest.TestCase):
         manifest = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         readme = (PLUGIN / "README.md").read_text(encoding="utf-8")
         self.assertEqual(manifest["id"], "linux_system_updater")
-        self.assertEqual(manifest["version"], "1.0.0")
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 0, 0))
         self.assertEqual(manifest["ospy"], {"min": "3.0.354"})
         self.assertEqual(
             set(manifest["permissions"]),

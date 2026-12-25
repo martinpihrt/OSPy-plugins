@@ -1238,3 +1238,19 @@ class lcd_json(ProtectedPage):
         data['L1'] = L1web.decode('utf8') if isinstance(L1web, bytes) else L1web
         data['L2'] = L2web.decode('utf8') if isinstance(L2web, bytes) else L2web
         return json.dumps(data)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(_health_state, ('started', 'last_success', 'last_error', 'last_error_busy', 'last_address_found'), _health_lock)
+    return snapshot('lcd_display', enabled=lcd_options.get('use_lcd', False), running=alive(lcd_sender), state=state,
+                    data={'lines': [L1web, L2web], 'updates_blocked': blocker}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Both cached LCD lines, blocked-update state, last write and I2C error timestamps.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

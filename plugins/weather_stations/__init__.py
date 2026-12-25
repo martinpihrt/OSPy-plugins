@@ -424,3 +424,19 @@ def health():
         status = 'ok'
         summary = _('Weather Stations is ready.')
     return {'status': status, 'summary': summary, 'details': details}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_refresh', 'values_returned', 'unavailable_values'), health_lock)
+    return snapshot('weather_stations', enabled=True, running=alive(sender), state=state,
+                    data={'channels': select(plugin_options, ('s_use', 's_name', 's_unit')), 'sources': cached_sources()}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Configured channels with cached source snapshots and native OSPy sensor values.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

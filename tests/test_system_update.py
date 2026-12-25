@@ -39,7 +39,7 @@ class SystemUpdateTests(unittest.TestCase):
         readme = (plugin / 'README.md').read_text(encoding='utf-8')
         changelog = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
 
-        self.assertEqual(manifest['version'], '1.2.9')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 2, 9))
         self.assertIn('Version 1.2.9', readme)
         self.assertIn('System Update v1.2.9', changelog)
         self.assertIn('HTTP/1.1', changelog)

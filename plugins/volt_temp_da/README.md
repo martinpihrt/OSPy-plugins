@@ -52,3 +52,7 @@ The hardware should be connected as follows (with separate I2C Bus for higher vo
 
 
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/pcf-8591-4xad-1xda-na-i2c-arduino-raspberry-pi). for more information.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

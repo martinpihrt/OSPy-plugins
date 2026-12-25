@@ -736,3 +736,19 @@ def mobile_cards(from_time=None, to_time=None, max_points=400):
         'series': series,
         'history': history,
     }]
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_reading', 'last_error'), health_lock)
+    return snapshot('water_meter', enabled=options.get('enabled', False), running=alive(water_sender), state=state,
+                    data=worker_values(water_sender, ('meter', 'minute_rate', 'minute_liters', 'hour_liters', 'total_liters', 'raw_pulses', 'last_measurement', 'measurement_error')), measured=True, max_age=300,
+                    units={'meter': 'L/s', 'minute_rate': 'L/min', 'minute_liters': 'L', 'hour_liters': 'L', 'total_liters': 'L'})
+
+
+def mcp_register(register):
+    register(name='status', description='Flow in L/s and L/min, minute/hour/total liters, raw pulses, measurement time and error/validity state; no I2C polling.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

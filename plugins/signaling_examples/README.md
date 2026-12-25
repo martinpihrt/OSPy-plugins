@@ -42,3 +42,7 @@ reports the registered receiver count and last received signal.
 * signal('hass_plugin_update')<br>
 * signal('core_30_sec_tick')<br>
 * signal('air_temp_humi_plugin_update')<br>
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

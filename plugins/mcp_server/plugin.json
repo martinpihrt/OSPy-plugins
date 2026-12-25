@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "mcp_server",
+  "name": "MCP Server",
+  "menu": "Package: MCP Server",
+  "version": "1.1.6",
+  "description": "Provides authenticated Streamable HTTP MCP tools for OSPy diagnostics, bounded irrigation control and explicit plugin integrations.",
+  "author": "Martin Pihrt",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/beta/plugins/mcp_server",
+  "ospy": {"min": "3.0.376"},
+  "python": {"min": "3.11.2"},
+  "permissions": ["network", "files", "system", "subprocess"],
+  "dependencies": []
+}

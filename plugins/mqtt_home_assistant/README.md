@@ -29,3 +29,7 @@ This plugin can expose:
 * Water tank extension values: tank level percentage and tank volume from the ultrasonic tank monitor plugin.
 * Current loop tank extension values: level percentage and volume for each enabled current loop tank.
 * Availability status so Home Assistant can show unavailable entities when a station, sensor, or optional plugin is disabled or not responding.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

@@ -123,3 +123,7 @@ send_wind
 * Selecting command xx:  
   Sending command in  message body E-mail for run  via selecting.  
   Reboot OS system, Shutdown OS system, Run program 1-8 if exists.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

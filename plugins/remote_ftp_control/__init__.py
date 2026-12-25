@@ -562,3 +562,19 @@ class settings_json(ProtectedPage):
             return json.dumps(safe_settings_json())
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('connected', 'last_transfer', 'last_error'), health_lock)
+    return snapshot('remote_ftp_control', enabled=plugin_options.get('use', False), running=alive(plugin_sender), state=state,
+                    data={'connected': state.get('connected')}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached FTP connection and last transfer/error timestamps; no FTP location, credentials or remote commands.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

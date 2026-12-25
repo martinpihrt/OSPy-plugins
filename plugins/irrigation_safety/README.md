@@ -26,3 +26,7 @@ Version 1.0.0 provides:
 5. Select **Active protection** only after the displayed limits and startup delays have been verified on the actual irrigation hardware.
 
 If a confirmed fault occurs in Active protection, output shutdown is executed before e-mail or push delivery. A notification outage therefore cannot delay valve or pump shutdown.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

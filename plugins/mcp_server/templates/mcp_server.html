@@ -1,0 +1,137 @@
+$def with(settings, clients, audit, state, message, missing, version, oauth=None)
+$var title: $_('MCP Server')
+$var page: plugins
+$code:
+    job = state.get('installation', {'message': _('No dependency installation has been started.'), 'active': False, 'output': []})
+
+<link rel="stylesheet" href="/plugins/mcp_server/static/mcp_server.css?v=1.1.4">
+<script src="/plugins/mcp_server/static/mcp_server.js?v=1.1.4" defer></script>
+<div id="mcpServer" data-status-url="$plugins.plugin_url('mcp_server.status_json')" data-ready-text="$_('Ready')" data-install-text="$_('Install dependencies')" data-installing-text="$_('Installing dependencies')" data-failed-text="$_('Live status could not be loaded. Check the connection or sign in again.')">
+    <div class="title">$_('MCP Server')</div>
+    <div class="mcpActions"><a class="button upload mcpHelp" href="$plugins.plugin_url('mcp_server.help_page')">$_('Help')</a><a class="button refresh" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Refresh')</a></div>
+    $if message:
+        <p role="alert" class="mcpWarning">$message</p>
+    <p id="mcpLiveError" class="mcpWarning" role="alert" hidden></p>
+    <section class="mcpDashboard" aria-label="$_('MCP server status')">
+        <article><span>$_('Status')</span><strong id="mcpServerState">$state.get('message', state['summary'])</strong></article>
+        <article><span>$_('Endpoint')</span><strong id="mcpEndpoint">$state.get('listener', '{}:{}/mcp'.format(settings['bind'], settings['port']))</strong></article>
+        <article><span>$_('Clients')</span><strong id="mcpClientCount">$len(clients)</strong></article>
+        <article><span>$_('Dependencies')</span><strong id="mcpMissingSummary">$(', '.join(missing) if missing else _('Ready'))</strong></article>
+    </section>
+    <section class="mcpCard">
+        <h3>$_('Dependencies')</h3>
+        <p id="mcpMissingList">$(', '.join(missing) if missing else _('Ready'))</p>
+        <p>$_('Install required packages into the Python environment running OSPy. Stop the MCP listener first. This page stays open and displays installation progress below.')</p>
+        <small>$_('For externally managed system Python, run the OSPy installer and choose Prepare or repair the existing OSPy virtual environment. Return here afterward to install plugin dependencies, then restart OSPy.')</small>
+        <form id="mcpInstallForm" action="$plugins.plugin_url('mcp_server.settings_page')" data-install-url="$plugins.plugin_url('mcp_server.install_json')" method="post" aria-busy="$('true' if job['active'] else 'false')">
+            $:csrf_input()
+            <input type="hidden" name="action" value="install">
+            <div class="mcpActions"><button id="mcpInstallButton" class="button execute" type="submit" $:('disabled' if job['active'] or not missing or state.get('listener_present') else '')>$_('Install dependencies')</button></div>
+        </form>
+        <p id="mcpInstallMessage" class="mcpInstallMessage" role="status" aria-live="polite">$job['message']</p>
+        <pre id="mcpInstallOutput" class="mcpOutput" aria-label="$_('Installation output')" tabindex="0">$('\n'.join(job['output']))</pre>
+    </section>
+    <details class="mcpCard" open>
+        <summary>$_('Server configuration')</summary>
+        <p>$_('Use a VPN or an HTTPS reverse proxy for remote access. The MCP listener itself uses HTTP.')</p>
+        <form action="$plugins.plugin_url('mcp_server.settings_page')" method="post">
+            $:csrf_input()
+            <input type="hidden" name="action" value="save">
+            <table class="mcpOptions"><tbody>
+                <tr><td>$_('Enabled'):</td><td><label class="mcpSwitch"><input type="checkbox" role="switch" name="enabled" aria-label="$_('Enabled')" $:('checked' if settings['enabled'] else '')><span aria-hidden="true"></span></label></td></tr>
+                <tr><td><label for="mcpUseFooter">$_('Show in footer'):</label></td><td><label class="mcpSwitch"><input id="mcpUseFooter" type="checkbox" role="switch" name="use_footer" aria-label="$_('Show in footer')" $:('checked' if settings['use_footer'] else '')><span aria-hidden="true"></span></label></td></tr>
+                <tr><td><label for="mcpBind">$_('Bind address'):</label></td><td><input id="mcpBind" type="text" name="bind" value="$settings['bind']" required></td></tr>
+                <tr><td><label for="mcpPort">$_('TCP port'):</label></td><td><input id="mcpPort" type="number" name="port" value="$settings['port']" min="1024" max="65535" required></td></tr>
+                <tr><td><label for="mcpDuration">$_('Maximum manual irrigation duration (seconds)'):</label></td><td><input id="mcpDuration" type="number" name="maximum_seconds" value="$settings['maximum_seconds']" min="1" max="59999" required></td></tr>
+                <tr><td><label for="mcpHosts">$_('Allowed HTTP Host values (comma separated)'):</label></td><td><input id="mcpHosts" type="text" name="allowed_hosts" value="$settings['allowed_hosts']" required></td></tr>
+                <tr><td><label for="mcpOrigins">$_('Allowed HTTPS browser origins (comma separated)'):</label></td><td><input id="mcpOrigins" type="text" name="allowed_origins" value="$settings['allowed_origins']"></td></tr>
+                <tr><td>$_('Enable OAuth for ChatGPT'):</td><td><label class="mcpSwitch"><input type="checkbox" role="switch" name="oauth_enabled" aria-label="$_('Enable OAuth for ChatGPT')" $:('checked' if settings['oauth_enabled'] else '')><span aria-hidden="true"></span></label></td></tr>
+                <tr><td><label for="mcpOAuthResource">$_('Public HTTPS MCP URL'):</label></td><td><input id="mcpOAuthResource" type="url" name="oauth_resource" value="$settings['oauth_resource']" placeholder="https://ospy.example.cz/mcp"></td></tr>
+            </tbody></table>
+            <p>$_('OAuth requires the companion OSPy login integration, a configured administrator password and the public hostname in Allowed HTTP Host values. Fixed client tokens continue to work.')</p>
+            <div class="mcpActions"><button class="button submit" type="submit">$_('Save settings')</button></div>
+        </form>
+    </details>
+    <section class="mcpCard">
+        <h3>$_('Clients and tokens')</h3>
+        <p>$_('Create a separate client for each application. Permissions are independent; new clients default to read only.')</p>
+        <form action="$plugins.plugin_url('mcp_server.settings_page')" method="post">
+            $:csrf_input()
+            <input type="hidden" name="action" value="create">
+            <div class="mcpRow">
+                <input type="text" name="name" maxlength="80" placeholder="$_('Client name')" aria-label="$_('Client name')" required>
+                <label class="mcpToggle"><span>$_('Read')</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="read" checked><span aria-hidden="true"></span></span></label>
+                <label class="mcpToggle"><span>$_('Control')</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="control"><span aria-hidden="true"></span></span></label>
+                <label class="mcpToggle"><span>$_('Configure')</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="configure"><span aria-hidden="true"></span></span></label>
+                <button class="button submit" type="submit">$_('Create client')</button>
+            </div>
+        </form>
+        $for client in clients:
+            <article class="mcpClient">
+                <h4>$client['name'] · $(_('Enabled') if client['enabled'] else _('Revoked'))</h4>
+                <div class="mcpRow">
+                    <input class="mcpToken" type="password" value="$client['token']" readonly autocomplete="off" aria-label="$_('Client token')">
+                    <button class="button mcpReveal" type="button">$_('Show / hide token')</button>
+                    <button class="button mcpCopy" type="button">$_('Copy token')</button>
+                </div>
+                <form action="$plugins.plugin_url('mcp_server.settings_page')" method="post">
+                    $:csrf_input()
+                    <input type="hidden" name="client" value="$client['id']">
+                    <div class="mcpRow">
+                        <label class="mcpToggle"><span>$_('Read')</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="read" $:('checked' if 'read' in client['permissions'] else '')><span aria-hidden="true"></span></span></label>
+                        <label class="mcpToggle"><span>$_('Control')</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="control" $:('checked' if 'control' in client['permissions'] else '')><span aria-hidden="true"></span></span></label>
+                        <label class="mcpToggle"><span>$_('Configure')</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="configure" $:('checked' if 'configure' in client['permissions'] else '')><span aria-hidden="true"></span></span></label>
+                    </div>
+                    <div class="mcpActions">
+                        <button class="button submit" name="action" value="permissions">$_('Save permissions')</button>
+                        <button class="button execute" name="action" value="rotate">$_('Rotate token')</button>
+                        <button class="button danger" name="action" value="revoke">$_('Revoke')</button>
+                        <button class="button danger" name="action" value="delete">$_('Delete')</button>
+                    </div>
+                </form>
+            </article>
+    </section>
+    $if oauth:
+        <section class="mcpCard">
+            <h3>$_('OAuth connections')</h3>
+            <p>$_('Revoke a connection to invalidate its access and refresh tokens. Delete an OAuth client to remove all its connections. Client secrets and OAuth tokens are never displayed here.')</p>
+            <p>$_('Saving changed permissions revokes the existing access and refresh tokens. Reconnect the application and approve access again; do not delete the registered OAuth client.')</p>
+            $for grant in oauth.store.grants():
+                <form method="post" action="$plugins.plugin_url('mcp_server.settings_page')" class="mcpClient">
+                    $:csrf_input()
+                    <input type="hidden" name="grant" value="$grant['id']">
+                    <p>$grant['name'] · $grant['subject'] · $(', '.join(grant['scopes'])) · $(_('Enabled') if grant['enabled'] else _('Revoked'))</p>
+                    $if grant['requested_scopes'] is not None:
+                        <p class="mcpWarning" role="status">$_('Reauthorization required:') $(', '.join(grant['requested_scopes']))</p>
+                    $if grant['enabled'] or grant['requested_scopes'] is not None:
+                        <div class="mcpRow">
+                            $for scope, label in [('read', _('Read')), ('control', _('Control')), ('configure', _('Configure'))]:
+                                <label class="mcpToggle"><span>$label</span><span class="mcpSwitch"><input type="checkbox" role="switch" name="$scope" $:('checked' if scope in (grant['requested_scopes'] or grant['scopes']) else '')><span aria-hidden="true"></span></span></label>
+                        </div>
+                        <div class="mcpActions">
+                            <button class="button submit" name="action" value="oauth_permissions" type="submit">$_('Save permissions')</button>
+                            <button class="button danger" name="action" value="oauth_revoke" type="submit">$_('Revoke')</button>
+                        </div>
+                </form>
+            <details><summary>$_('Registered OAuth clients')</summary>
+                $for client in oauth.store.clients():
+                    <form method="post" action="$plugins.plugin_url('mcp_server.settings_page')" class="mcpRow">
+                        $:csrf_input()
+                        <input type="hidden" name="action" value="oauth_delete_client">
+                        <input type="hidden" name="client" value="$client['id']">
+                        <span>$client['name']</span><button class="button danger" type="submit">$_('Delete')</button>
+                    </form>
+            </details>
+        </section>
+    <section class="mcpCard">
+        <h3>$_('Audit log')</h3>
+        <p>$_('The last 2000 records are retained; this page shows the latest 100. Parameters, response bodies and tokens are never recorded.')</p>
+        <div class="mcpScroll"><table>
+            <thead><tr><th>$_('Time')</th><th>$_('Client')</th><th>$_('Tool')</th><th>$_('Result')</th></tr></thead>
+            <tbody>
+            $for row in audit:
+                <tr><td>$datetime.datetime.fromtimestamp(row['time']).strftime('%Y-%m-%d %H:%M:%S')</td><td>$row['client']</td><td>$row['tool']</td><td>$row['outcome']</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+</div>

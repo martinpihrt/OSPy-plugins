@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "system_watchdog",
   "name": "System Watchdog",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Configures and monitors the Raspberry Pi hardware watchdog to recover from system lockups.",
   "author": "Martin Pihrt",
   "license": "GPL-3.0",

@@ -382,4 +382,18 @@ def health():
         summary = _('PCF8591 is responding.')
     return {'status': status, 'summary': summary, 'details': details}
 
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_reading', 'last_error'), health_lock)
+    return snapshot('volt_temp_da', enabled=pcf_options.get('enabled', False), running=alive(pcf_sender), state=state,
+                    data={'channels': [dict(id=i, name=pcf_options.get('ad%d_label' % i), value=worker_values(pcf_sender, ('ad%d' % i,)).get('ad%d' % i), raw=worker_values(pcf_sender, ('ad%d_raw' % i,)).get('ad%d_raw' % i), unit='C' if pcf_options.get('ad%d_temp' % i) else 'V') for i in range(4)], 'dac_value': pcf_options.get('da_value')}, measured=True, max_age=300,
+                    units={})
 
+
+def mcp_register(register):
+    register(name='status', description='All four ADC voltages/LM35 temperatures and raw values, plus configured DAC output.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

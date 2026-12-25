@@ -5,6 +5,7 @@ Tested in Python 3+
 
 The plug-in includes a `plugin.json` manifest and reports its worker, power-line input, automatic shutdown setting, countdown and delay, latest check and errors through the OSPy system health interface. The UPS shutdown output is returned low when the plug-in stops.
 
+
 UPS Uninterruptible Power Supply (Source)
 This plugin checked power line for system.  
 If a power-line fault lasts for the configured time, the plug-in can send an E-mail and automatically shut down the system and UPS.</p>
@@ -48,3 +49,7 @@ The hardware should be connected as follows:
 <a href="/plugins/ups_adj/static/images/schematics.png"><img src="/plugins/ups_adj/static/images/schematics.png" width="100%"></a>
 
 Recommend using optocoupler between GPIO and UPS. Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-rapsberry-pi-zavlazovani-zahrady). for more information.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

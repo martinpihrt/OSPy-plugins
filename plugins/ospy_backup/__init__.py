@@ -471,3 +471,19 @@ class help_page(ProtectedPage):
             msg = _('An internal error was found in the system, see the error log for more information. The error is in part:') + ' '
             msg += _('ospy_backup -> help_page GET')
             return self.core_render.notice('/', msg)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('running', 'last_success', 'last_size', 'last_error'), health_lock)
+    return snapshot('ospy_backup', enabled=True, running=alive(sender), state=state,
+                    data={}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Backup-running state, last successful backup size and timestamp, and last failure timestamp; no archive contents or paths.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

@@ -50,3 +50,7 @@ After a successful update, optional restart uses OSPy's `helpers.reboot()`. Befo
 ## Testing
 
 The regression tests exercise scheduling, monthly edge cases, APT output parsing, exact exclusions, package-name validation, safe command construction, transaction inspection, manifest metadata and documentation. Commands that would modify Linux are mocked or tested as pure argument construction; the automated suite never runs a real update or reboot.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

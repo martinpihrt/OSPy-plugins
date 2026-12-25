@@ -843,3 +843,19 @@ class settings_json(ProtectedPage):
         web.header('Access-Control-Allow-Origin', '*')
         web.header('Content-Type', 'application/json')
         return json.dumps(plugin_options)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_error'), health_lock)
+    return snapshot('thermostat', enabled=plugin_options.get('enabled', False), running=alive(checker), state=state,
+                    data={'zone_temperatures': dict(checker.zone_temperatures) if checker is not None else {}, 'zone_states': dict(checker.zone_state) if checker is not None else {}, 'zones': [select(zone, ('id', 'name', 'enabled', 'program', 'source', 'channel', 'value_type', 'temperature_on', 'temperature_off', 'hysteresis')) for zone in plugin_options.get('zones', [])[:100]], 'heating_water_temperature': checker.heating_water_temperature if checker is not None else None, 'heating_water_state': checker.heating_water_state if checker is not None else 'unavailable'}, measured=True, max_age=300,
+                    units={'zone_temperatures': 'C', 'heating_water_temperature': 'C'})
+
+
+def mcp_register(register):
+    register(name='status', description='All zone temperatures and states, program mapping and heating-water temperature/condition.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

@@ -3,7 +3,7 @@
   "id": "ip_cam",
   "name": "IP Cam",
   "menu": "Package: IP Cam",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Downloads, caches and proxies JPEG, GIF and MJPEG images from IP cameras.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/ip_cam",

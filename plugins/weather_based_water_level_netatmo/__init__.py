@@ -630,3 +630,19 @@ def health():
         status = 'ok'
         summary = _('Netatmo water-level adjustment is active.')
     return {'status': status, 'summary': summary, 'details': details}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'days_used', 'weather_rain_mm', 'netatmo_rain_mm', 'water_adjustment', 'last_error'), health_lock)
+    return snapshot('weather_based_water_level_netatmo', enabled=plugin_options.get('enabled', False), running=alive(checker), state=state,
+                    data=select(state, ('days_used', 'weather_rain_mm', 'netatmo_rain_mm', 'water_adjustment')), measured=True, max_age=172800,
+                    units={'weather_rain_mm': 'mm', 'netatmo_rain_mm': 'mm', 'water_adjustment': '%'})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached weather/Netatmo rain totals in mm, days used and water-adjustment percentage; no Netatmo credentials or request.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

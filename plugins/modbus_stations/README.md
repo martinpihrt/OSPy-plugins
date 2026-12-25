@@ -33,5 +33,8 @@ Plugin setup
   Enter the speed at which the connected modules communicate. Example: 4800, 9600, 19200, 38400, 57600, 115200, 128000, 256000 (in Baud).
 
 * Status:  
-  Status window from the plugin.  
+  Status window from the plugin.
 
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

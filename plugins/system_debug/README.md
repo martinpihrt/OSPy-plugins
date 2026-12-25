@@ -24,3 +24,7 @@ For download event-log file as txt click on to txt.
 The plug-in includes an OSPy `plugin.json` manifest and implements `health()`.
 Diagnostics reports whether debug logging is enabled and whether its log file
 is available.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

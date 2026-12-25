@@ -3,7 +3,7 @@
   "id": "modbus_stations",
   "name": "Modbus Stations",
   "menu": "Package: Modbus Stations",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Controls OSPy station outputs through Modbus RTU serial relay boards.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/modbus_stations",

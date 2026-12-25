@@ -19,3 +19,7 @@ implements `health()`. A stop request is propagated into queued host checks so
 only the currently running, timeout-bounded commands need to finish.
 Diagnostics reports worker and scan state, network interface and range, last
 completed scan, device count, optional port checking, and the latest error.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

@@ -699,3 +699,19 @@ def mobile_cards(**_kwargs):
         'text_size': plugin_options.get('txt_size_font', 40),
         'gauges': values,
     }]
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_refresh', 'values_returned', 'unavailable_values'), health_lock)
+    return snapshot('weather_dashboard', enabled=True, running=alive(sender), state=state,
+                    data={'gauges': [select(gauge, ('name', 'enabled', 'source', 'channel', 'value_type', 'unit')) for gauge in plugin_options.get('gauges', [])[:32]], 'sources': cached_sources()}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Configured gauges with cached source snapshots and native OSPy sensor values.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

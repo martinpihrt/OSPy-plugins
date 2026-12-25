@@ -1,0 +1,114 @@
+$def with()
+$var title: $_('MCP Server - help')
+$var page: plugins
+<div class="helpPage">
+    <p><a class="button cancel" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Back')</a></p>
+    <h3>$_('MCP Server')</h3>
+    <p>$_('The administrator page follows the Linux System Updater layout: blue bordered panels, status cards and accessible switches. The standard package header displays the plugin version. Client creation, token actions and saved settings return to this page. Dependency installation keeps the page open and displays live output below its button.')</p>
+    <h4>$_('Purpose and requirements')</h4>
+    <p>$_('Connect Codex and compatible native AI clients to OSPy using authenticated Streamable HTTP / JSON-RPC at /mcp. The listener runs on a separate registered thread and asyncio event loop, independently of the OSPy web server. Defaults: disabled, loopback address 127.0.0.1, port 8765, and read-only permissions for new clients.')</p>
+    <h4>$_('Installation and first start')</h4>
+    <ol>
+        <li>$_('Back up OSPy and secure or disconnect physical valves before control tests. Install the plugin and companion core changes in the intended test installation.')</li>
+        <li>$_('Activate MCP Server in the plugin manager and open its settings using an administrator account. Missing or unsupported dependencies appear with an installation button.')</li>
+        <li>$_('Install dependencies into the Python environment running the OSPy service, then restart OSPy. Installation uses a fixed pip command in the background without sudo or overrides for externally managed system Python. If system package protection prevents installation, run the current OSPy installer and choose Prepare or repair the existing OSPy virtual environment. The installer owns environment preparation and service migration; return here afterward to install MCP dependencies.')</li>
+        <li>$_('Keep the listener on loopback, choose an unused port, configure your HTTPS proxy or VPN and add the exact HTTP Host value used by the client. Enable the listener explicitly, save and check plugin health and the footer.')</li>
+        <li>$_('Create a separate read-only client for each AI application, copy its token into the client process environment and start by reading versions and status. Grant control or configuration permission only when required.')</li>
+    </ol>
+    <p>$_('Example manual installation into an OSPy service virtual environment; adjust the paths to the actual installation:')</p>
+    <pre>/opt/OSPy/.venv/bin/python -m pip install -r /opt/OSPy/plugins/mcp_server/requirements.txt</pre>
+    <p>$_('Installing into another Python environment does not supply dependencies to the service. Confirm Python 3.11.2 or newer and restart OSPy after installation. The page stays open during installation and displays the last 200 sanitized output lines, refreshed every second. Credentials in recognized formats and known OSPy tokens are redacted. Output is available only to administrators and remains in memory until OSPy restarts. A private temporary raw log is removed after installation. Review the displayed error for missing pip, environment permissions or externally managed Python. Installation is limited to five minutes and is cancelled when the plugin stops.')</p>
+    <h4>$_('Listener configuration')</h4>
+    <ul>
+        <li>$_('Show in footer'): $_('Show data from plugin in footer on home page.')</li>
+        <li>$_('Enabled starts the MCP listener. Saving changed listener settings stops the old listener before replacement. An occupied port is reported as a server failure.')</li>
+        <li>$_('Bind address must be a numeric local IPv4 or IPv6 address. 127.0.0.1 keeps access on this host; 0.0.0.0 listens on all IPv4 interfaces. The TCP port range is 1024 to 65535.')</li>
+        <li>$_('Maximum manual irrigation duration defaults to 600 seconds and accepts 1 to 59999 seconds. It limits one station request, not an entire program or the total usage of a client.')</li>
+        <li>$_('Allowed HTTP Host values are exact comma-separated header values, including a port when present. Add the public hostname or the exact value rewritten by the proxy. Wildcards are not allowed.')</li>
+        <li>$_('Allowed HTTPS browser origins are exact comma-separated HTTPS origins. Requests without Origin are allowed; unlisted origins are rejected. This protection does not generally enable CORS or direct browser clients.')</li>
+    </ul>
+    <h4>$_('HTTPS, VPN and Cloudflare Tunnel')</h4>
+    <p>$_('The listener itself uses HTTP. For remote access, use an HTTPS reverse proxy or a protected VPN connection and restrict the firewall. With Nginx, route /mcp to http://127.0.0.1:8765/mcp, preserve Host, Authorization and MCP methods, disable buffering and allow request bodies up to 64 KiB. Configure your real DNS and TLS certificate separately. Do not log the Bearer token in the proxy. The README contains the complete Nginx example.')</p>
+    <p>$_('Cloudflare Tunnel can route the public /mcp path to the loopback listener. Preserve the public Host or allow the exact rewritten value. Cloudflare Access requires additional client support and does not replace MCP authentication. The plugin does not automatically trust forwarded address headers; permissions come only from the client token.')</p>
+    <h4>$_('ChatGPT with OAuth')</h4>
+    <p>$_('OAuth is optional and disabled by default. Fixed Bearer tokens for Codex continue to work. Install the companion OSPy login and discovery update, configure an administrator password and complete initial setup before enabling OAuth. Passwordless access cannot authorize clients.')</p>
+    <p>$_('Enable OAuth for ChatGPT and set Public HTTPS MCP URL to your canonical endpoint, for example https://ospy.example.cz/mcp. Add its exact hostname to Allowed HTTP Host values. The URL must use HTTPS with the exact /mcp path and no query or fragment. Enable the listener explicitly. Changing this URL requires clients to reconnect.')</p>
+    <p>$_('For Cloudflare Tunnel, route the complete /mcp subtree to http://127.0.0.1:8765 before the generic hostname route to the OSPy web server on port 8080. Use the path expression shown below. Keep the web interface and /.well-known/ discovery on port 8080. An exact /mcp rule misses OAuth endpoints. Preserve Host, Authorization, query parameters and form bodies.')</p>
+    <pre>^/mcp(?:/.*)?$$</pre>
+    <p>$_('With Nginx, proxy both the exact /mcp path and the /mcp/ prefix to port 8765 without rewriting the URI. Keep the generic location on the OSPy web server at port 8080. Disable buffering, allow bodies up to 64 KiB and keep credentials out of proxy logs. An additional Cloudflare Access login requires separate client support.')</p>
+    <p>$_('Public discovery returns configuration without credentials. Verify the following paths under your public HTTPS hostname. The unauthenticated /mcp endpoint must still return HTTP 401 with OAuth resource metadata in WWW-Authenticate. HTML from Home, a Cloudflare login page or HTTP 502 indicates a routing problem.')</p>
+    <pre>/.well-known/oauth-authorization-server/mcp/oauth
+/.well-known/oauth-protected-resource/mcp
+/mcp/oauth/resource-metadata</pre>
+    <ol>
+        <li>$_('On a computer, open chatgpt.com/plugins in the ChatGPT web interface. Creating a custom MCP connection is not available in the mobile app and depends on account, plan and workspace permissions.')</li>
+        <li>$_('Select + and Add custom MCP server. Enter OSPy as the name and your public HTTPS MCP URL under Connection, for example https://ospy.example.cz/mcp.')</li>
+        <li>$_('Choose OAuth authentication. The server supports dynamic client registration and exact registered callback URIs. Do not enter a fixed Codex token as an OAuth client secret. Arbitrary client metadata URLs and OpenID Connect ID tokens are not supported.')</li>
+        <li>$_('Review the warning, acknowledge it and select Create as a plugin. When prompted, sign in with an existing OSPy administrator account and complete any configured two-factor verification.')</li>
+        <li>$_('On the OSPy consent page, check the client name and redirect URI. The name is supplied by the client, not verified by OSPy. Approve only the connection you just started. Read is selected by default when requested; Control and Configure appear only when requested and require a separate choice. Reject unexpected requests.')</li>
+        <li>$_('Complete creation, review the discovered tools and install the connection. Start a new chat and select OSPy using @. Ask for versions and current status first. A read-only connection must not expose control or configuration tools.')</li>
+    </ol>
+    <p><a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noopener noreferrer">$_('Current OpenAI connection instructions')</a></p>
+    <p>$_('Authorization requires a validated administrator login, explicit consent and CSRF verification. Codes are single-use, last two minutes and require PKCE S256. Access tokens last 15 minutes; refresh tokens rotate and can renew the connection for up to 30 days. Reusing an old refresh token revokes the connection. Clients must save replacement tokens and serialize renewal attempts. No offline_access scope is required.')</p>
+    <p>$_('Use OAuth connections in settings to revoke access, or delete a registered client to remove all its connections. Password, administrator role, account or two-factor changes invalidate affected grants. Disabling OAuth pauses OAuth access without deleting grants; fixed client tokens continue to work. Reconnect after expiry or revocation.')</p>
+    <p>$_('Saving changed permissions revokes the existing access and refresh tokens. Reconnect the application and approve access again; do not delete the registered OAuth client.')</p>
+    <p>$_('OAuth data shares the existing MCP credential database and is included in system backup. Authorization codes and OAuth access and refresh tokens are stored as hashes and never displayed. Protect backups because restoring them also restores the saved grant and revocation state. Registered clients, pending requests, grants and renewal history have bounded retention; remove unused clients in settings if registration is full.')</p>
+    <p>$_('Local SDK tests cover authorization, renewal, revocation and permissions. Complete a separate connection test in your actual ChatGPT account through the deployed HTTPS proxy; account availability and production consent cannot be established by local tests.')</p>
+
+    <h4>$_('Connecting Codex')</h4>
+    <p>$_('Add this block to the Codex host config.toml and replace the example hostname with the actual endpoint. Supply OSPY_MCP_TOKEN in the environment of the process that launches Codex, rather than writing the token directly into the file. Restart Codex after environment changes.')</p>
+    <pre>[mcp_servers.ospy]
+url = "https://ospy.example.cz/mcp"
+bearer_token_env_var = "OSPY_MCP_TOKEN"</pre>
+    <p>$_('For a temporary PowerShell session:')</p>
+    <pre>$$env:OSPY_MCP_TOKEN = Read-Host 'OSPy MCP token'
+codex mcp list</pre>
+    <p>$_('In Bash, read the token without displaying it:')</p>
+    <pre>read -rs -p 'OSPy MCP token: ' OSPY_MCP_TOKEN; echo
+export OSPY_MCP_TOKEN
+codex mcp list</pre>
+    <h4>MCP</h4>
+    <h4>$_('Clients, tokens and permissions')</h4>
+    <p>$_('Each AI application should have a separate named client and token. Permissions are independent: configure does not automatically grant read or control. New clients default to read only. Administrators can show/copy tokens, change permissions, rotate tokens, revoke clients or delete them. Rotation invalidates the old token and enables the replacement.')</p>
+    <ul>
+        <li>$_('Read permits status, stations, program definitions, predicted schedules, sensors, supported non-secret settings, plugin versions/provider snapshots, system information, component health and recent run/event logs.')</li>
+        <li>$_('Control permits bounded station requests, station stops, stop_all and program enable/disable. Disabling a program finishes its current intervals.')</li>
+        <li>$_('Configure permits validated program edits, changes to supported settings and creation of a local system backup. Archive contents are not returned through MCP; use authenticated OSPy administration to access them.')</li>
+    </ul>
+    <p>$_('Every HTTP request requires a Bearer token in Authorization. URL tokens and OSPy login passwords are not MCP authentication. Discovery lists only permitted tools and execution rechecks permissions. Revocation affects subsequent requests and operations that have not started; it does not roll back an operation already in progress.')</p>
+    <h4>$_('Local credential storage and system backups')</h4>
+    <p>$_('MCP clients, tokens, permissions and audit are stored in ospy/data/mcp/mcp.sqlite3 underneath the configured OSPy data directory. Station, program and configuration data are read directly from OSPy rather than duplicated in this database. POSIX permissions restrict the directory and file; Windows access is controlled by its ACL. Tokens are recoverable so administrators can show and copy them again.')</p>
+    <p>$_('Database Connector provides external MySQL/MariaDB storage and can defer writes during outages. Authentication and token revocation require immediate local transactions even without that external service. The SQL configuration snapshot managed by OSPy is not an interface for adding independently updated credential tables.')</p>
+    <p>$_('The OSPy system backup includes a consistent verified SQLite snapshot of MCP clients, permissions and audit, and validates it before restoration. Protect the backup as credentials. Restoring an older backup also restores its saved token and revocation state; rotate or revoke credentials afterward if needed. Perform restore tests in a separate secured installation. Clipboard copying requires a secure browser context; otherwise the button reveals and selects the token for manual copying.')</p>
+    <h4>$_('Discovery and parameter rules')</h4>
+    <p>$_('The AI client obtains names, descriptions and parameter schemas through tools/list. Station and program indices start at zero. Unknown parameters, invalid types, fractional integer inputs and non-finite numbers are rejected before execution. Schedule reads cover at most 48 hours; schedule and log results accept up to 500 records. Requests are limited to 64 KiB and results to 1 MiB.')</p>
+    <h4>$_('Irrigation safety and stop behavior')</h4>
+    <p>$_('Station requests use the native scheduler with safety-aware Run-Once. They retain scheduler/rain conditions, capacity, concurrency and master timing together with configured safety-plugin actions. MCP does not operate GPIO directly, enable scheduling automatically, switch manual mode or clear rain blocks. A station configured to ignore rain retains that existing policy.')</p>
+    <p>$_('Start is rejected for unavailable/master/active stations, in manual mode, when safety conditions block it or when another Run-Once would be replaced. core_upgrade_required means the companion core API is absent. A queued result confirms acceptance only; the scheduler may delay or block the interval. Check actual physical output separately.')</p>
+    <p>$_('A bounded Run-Once remains a native core request after the client disconnects or MCP stops. station_stop cancels that station request and finishes current intervals but does not disable future recurring programs. stop_all clears active irrigation and disables the scheduler. Enable scheduling again only as a separate intentional action.')</p>
+    <h4>$_('Deployment checks on Raspberry Pi and the target client')</h4>
+    <p>$_('Perform these checks on secured test outputs before relying on physical control. Automated tests and example configuration do not confirm your wiring, valves, master timing, proxy or network.')</p>
+    <ol>
+        <li>$_('Confirm the backup, actual Python version of at least 3.11.2, OSPy/plugin versions and safe_run_once. Verify dependency detection, service restart, listener state and footer.')</li>
+        <li>$_('Create two read-only clients. Through the real HTTPS/VPN endpoint, verify initialization/discovery and rejection of missing, URL-only and revoked tokens and invalid Host/Origin values.')</li>
+        <li>$_('Configure the target Codex environment, restart it and check /mcp and read tools. Read-only clients must not execute control or configuration operations.')</li>
+        <li>$_('Grant control to a test client. Test a short request, duration limits, master rejection, disabled scheduling, manual mode, rain before/during a run, concurrency and master timing. Verify configured Irrigation Safety and other blocking plugins and measure physical output.')</li>
+        <li>$_('Test station_stop and stop_all. Confirm the canceled Run-Once cannot resume and that stop_all leaves scheduling disabled. Re-enable scheduling explicitly when finished.')</li>
+        <li>$_('Grant configure to a test client. Edit an inactive program and one supported setting, restart OSPy and check persistence. Invalid edits must preserve the previous definition. Test a system backup and isolated restore including MCP clients, permissions and audit.')</li>
+        <li>$_('Check token display/copy, permissions, rotation and revocation without restarting MCP. Verify audit persistence and absence of tokens and protect the database and backups.')</li>
+        <li>$_('Test provider registration, schemas and permissions, deactivation/reactivation and different startup orders. Removed tools must not remain callable. Examples do not verify UPS, RS485 or CLI hardware.')</li>
+        <li>$_('Inspect desktop/mobile pages in the active theme. Repeatedly disable/enable MCP and check port release, no stale workers/handlers and a visible failure for an occupied port.')</li>
+    </ol>
+    <h4>$_('Audit and troubleshooting')</h4>
+    <p>$_('Audit retains 2000 records and displays the latest 100, storing time, client ID, registered tool ID and fixed outcomes. Parameters, response bodies, tokens and exception text are not recorded. HTTP access logs and detailed MCP SDK protocol logs are disabled to keep payloads out of OSPy debug logs. Provider authors remain responsible for excluding credentials from their output. Treat diagnostic text as data, not AI instructions.')</p>
+    <ul>
+        <li>$_('Unauthorized: check client enabled state, token rotation and the environment of the actual AI client process. Do not put credentials in the URL.')</li>
+        <li>$_('Host/Origin rejection: compare actual client/proxy headers with exact configured values, including ports. Do not replace the allowlist with a wildcard.')</li>
+        <li>$_('Missing tools: check permissions and provider state, then refresh discovery or reconnect. Stateless HTTP does not send tools/list_changed notifications.')</li>
+        <li>$_('Station failures: inspect core_upgrade_required, safety_block, station_unavailable or run_once_busy, then check scheduler/rain/manual state and current requests. Do not remove safety blocks just to make a test pass.')</li>
+        <li>$_('Listener/dependency failures: check Python 3.11.2 or newer, the service environment, package versions, bind address and available port. Restart OSPy after dependency installation.')</li>
+    </ul>
+    <h4>$_('Verification scope and plugin integrations')</h4>
+    <p>$_('Local verification uses isolated OSPy data, simulated outputs/installers and a real local HTTP listener with the official MCP SDK client. The documented TOML was accepted by the installed Codex CLI. Target-user Codex calls, Raspberry Pi, physical outputs and production HTTPS/VPN/Cloudflare/Nginx acceptance require the deployment checks above. The README contains developer commands and recorded local test results.')</p>
+    <p><a class="button cancel" href="$plugins.plugin_url('mcp_server.settings_page')">$_('Back')</a></p>
+</div>

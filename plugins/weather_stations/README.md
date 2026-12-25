@@ -55,5 +55,8 @@ If the set range is the same (for example from 0 to 0) then the color will not b
   Same setting as in temperature.  
 
 ### This part needs correct setuped OSPy sensors
-  Same setting as in temperature.  
+  Same setting as in temperature.
 
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

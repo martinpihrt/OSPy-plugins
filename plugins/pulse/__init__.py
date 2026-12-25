@@ -233,3 +233,19 @@ class settings_json(ProtectedPage):
             return json.dumps(pulse_options)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('pulse', enabled=True, running=None, state=state,
+                    data=dict(select(pulse_options, ('test_time', 'test_output')), test_running=alive(sender)), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Selected pulse-test output, configured duration and whether a test is running; does not start a test.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

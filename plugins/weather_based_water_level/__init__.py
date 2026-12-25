@@ -704,3 +704,19 @@ def mobile_cards(**_kwargs):
                      'metrics': row_metrics})
     return [{'id': 'calculation', 'title': _('Weather calculation'),
              'metrics': metrics}] + rows
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error'), health_lock)
+    return snapshot('weather_based_water_level', enabled=plugin_options.get('enabled', False), running=alive(checker), state=state,
+                    data=select(last_detail, ('calculated_at', 'method', 'days_used', 'rain_mm', 'water_needed', 'water_left', 'water_adjustment', 'raw_water_adjustment', 'limited_by_min', 'limited_by_max', 'rows', 'stale', 'data_missing')), measured=True, max_age=172800,
+                    units={'rain_mm': 'mm', 'water_adjustment': '%'})
+
+
+def mcp_register(register):
+    register(name='status', description='Last water-adjustment percentage, method, rain/water balance, daily calculation rows and missing/stale-data flags.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

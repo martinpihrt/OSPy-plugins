@@ -3,7 +3,7 @@
   "id": "signaling_examples",
   "name": "Signaling Examples",
   "menu": "Package: Signaling Examples",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Demonstrates OSPy and plug-in signal subscriptions and records received events.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/signaling_examples",

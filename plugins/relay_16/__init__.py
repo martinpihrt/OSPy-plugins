@@ -356,3 +356,19 @@ class settings_json(ProtectedPage):
             return json.dumps(plugin_options)
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'configured_relays', 'active_relays', 'hardware_ready', 'last_error'), health_lock)
+    return snapshot('relay_16', enabled=plugin_options.get('enabled', False), running=alive(checker), state=state,
+                    data=dict(select(plugin_options, ('relays', 'active')), stations=[{'id': station.index, 'active': station.active} for station in stations.get()[:16]]), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Configured relay count/polarity, station activation states, active relay count and hardware-ready flag; no GPIO reads/writes.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

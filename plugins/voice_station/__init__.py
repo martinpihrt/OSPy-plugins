@@ -595,3 +595,19 @@ def health():
         status = 'ok'
         summary = _('Voice Station is ready.')
     return {'status': status, 'summary': summary, 'details': details}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_playback', 'last_station_event', 'last_error'), health_lock)
+    return snapshot('voice_station', enabled=plugin_options.get('enabled', False), running=alive(checker), state=state,
+                    data={'playing': active_process is not None and active_process.poll() is None, 'volume_percent': plugin_options.get('volume')}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Playback process state, last station/playback event and configured volume; does not play audio or expose queued announcements.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

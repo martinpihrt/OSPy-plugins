@@ -623,3 +623,19 @@ class status_json(ProtectedPage):
             })
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_success', 'last_error', 'last_code_type'), health_lock)
+    return snapshot('labelmaker', enabled=True, running=None, state=state,
+                    data={'dependency_install_running': dependency_install_running}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Last successful generation and code type, dependency-install state; no label contents or generated files.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

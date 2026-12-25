@@ -1069,3 +1069,19 @@ class status_json(ProtectedPage):
             })
         except:
             return {}
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('ip_cam', enabled=any(plugin_options.get('enabled', [])), running=alive(sender), state=state,
+                    data={'cameras': [select(item, ('index', 'configured', 'last_download', 'http_status', 'response_ms', 'size', 'resolution', 'gif_frames', 'success', 'errors')) for item in camera_status[:256]]}, measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Per-camera configured state, last download, HTTP status, response time, resolution, image size and success/error counts; no URLs, credentials or images.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

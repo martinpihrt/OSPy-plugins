@@ -49,4 +49,8 @@ Plugin setup
 * Status:  
   Status window from the plugin.
 
-Visit [Martin Pihrt blog](https://pihrt.com). for more information.  
+Visit [Martin Pihrt blog](https://pihrt.com). for more information.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

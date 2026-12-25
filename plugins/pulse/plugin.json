@@ -3,7 +3,7 @@
   "id": "pulse",
   "name": "Pulse Output Test",
   "menu": "Package: Pulse Output Test",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Pulses a selected OSPy station at 1 Hz for a bounded valve-location test.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/pulse",

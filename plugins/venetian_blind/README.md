@@ -54,3 +54,6 @@ OSPy retains the last Run-Now program object after its final interval has ended.
 
 * Command for read status: Defines a custom status address such as `http://192.168.88.213/status`.
 
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

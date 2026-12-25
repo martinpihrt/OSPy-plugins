@@ -15,4 +15,6 @@ worker with the shared plug-in runtime, uses the common stop signal, and
 implements `health()`. Diagnostics reports worker state, source URL, record
 count, and the last successful refresh.
 
+## MCP integration
 
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

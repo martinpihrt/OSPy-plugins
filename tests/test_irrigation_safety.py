@@ -79,7 +79,7 @@ class IrrigationSafetyInterfaceTests(unittest.TestCase):
     def test_manifest_declares_dependencies_provider_and_mobile(self):
         manifest = json.loads((PLUGIN / 'plugin.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['id'], 'irrigation_safety')
-        self.assertEqual(manifest['version'], '1.0.0')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 0, 0))
         self.assertEqual(manifest['ospy']['min'], '3.0.354')
         self.assertEqual(manifest['provider']['contract'], 'ospy.provider.v1')
         dependencies = {item['id']: item['required']

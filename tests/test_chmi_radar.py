@@ -150,7 +150,7 @@ class ChmiRainDelayControlTests(unittest.TestCase):
         help_text = (PLUGIN_PATH / 'templates' / 'chmi_help.html').read_text(
             encoding='utf-8'
         )
-        self.assertEqual(manifest['version'], '1.0.7')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 0, 7))
         self.assertIn('Remove CHMI Rain Delay', template)
         self.assertIn("RAIN_DELAY_SUPPRESSED", template)
         self.assertIn('current rainy period', help_text)

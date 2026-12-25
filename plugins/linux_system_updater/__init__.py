@@ -778,3 +778,19 @@ class status_json(ProtectedPage):
 class help_page(ProtectedPage):
     def GET(self):
         return self.plugin_render.linux_system_updater_help()
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('linux_system_updater', enabled=plugin_options.get('enabled', False), running=alive(worker), state=state,
+                    data=state_copy(live_state, ('phase', 'last_check', 'last_update', 'next_check', 'operation_started', 'operation_finished', 'reboot_required'), state_lock), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Cached package-update phase, last/next check, last update and reboot-required flag; no execution or package output.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

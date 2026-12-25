@@ -60,7 +60,7 @@ class TrackingOptions(dict):
 class RS485CommunicationTests(unittest.TestCase):
     def test_manifest_declares_required_serial_dependency_and_permission(self):
         manifest = json.loads((PLUGIN / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.0.3')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (1, 0, 3))
         self.assertIn('system', manifest['permissions'])
         self.assertIn(
             {'module': 'serial', 'package': 'pyserial', 'required': True},

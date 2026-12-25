@@ -3,7 +3,7 @@
   "id": "button_control",
   "name": "Button Control",
   "menu": "Package: Button Control",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Controls OSPy functions through eight MCP23017 I2C buttons and indicator LEDs.",
   "author": "Martin Pihrt",
   "homepage": "https://github.com/martinpihrt/OSPy-plugins/tree/master/plugins/button_control",

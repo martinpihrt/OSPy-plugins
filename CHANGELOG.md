@@ -1,5 +1,54 @@
 # OSPy-plugins Changelog
 
+December 25 2026
+----------------
+- MCP Server v1.1.6<br/>
+Include explicitly registered cached read data in the existing generic plugin snapshot, independently of the optional provider contract. Existing clients exposing only core tools can read DS18B20 and other plugin values without relying on newly discovered command names. Read-only permissions, active-owner checks and independent diagnostic results remain enforced.
+
+- Plugin help cleanup<br/>
+Removed technical MCP command listings from plugin help and READMEs. The complete reference remains in OSPy MCP_Server.md, linked from each plugin README. Patch versions were increased so the plugin updater delivers the corrected help; registered MCP tools and monitoring behavior are unchanged.
+
+- Read-only MCP integration for all 66 official plugins<br/>
+Added explicit cached read tools to every plugin, individual sensor availability, a dedicated six-channel DS18B20 command, credential-free telemetry fields, and a complete command reference. All affected plugin patch versions and browser asset keys were increased; existing control behavior is preserved.
+
+- CI regression checks<br/>
+Check the minimum Wind Monitor and Water Meter releases containing inline I2C validation instead of rejecting newer plugin versions. Existing inline-alert behavior checks remain required.
+
+December 24 2026
+----------------
+- MCP Server v1.1.3, Air Temperature and Humidity Monitor v1.0.8, Wind Speed Monitor v1.2.4<br/>
+Serialize native sensor objects with the mobile API serializer. Register read-only air temperature/humidity and wind tools with cached values, units, source timestamps and validity. Track DHT freshness independently and publish accepted wind measurements coherently; stale or unavailable samples never become current zeros. Added real MCP HTTP and isolated native-sensor regression tests without hardware access.
+
+- MCP Server v1.1.2<br/>
+Added per-OAuth-connection permission editing with explicit reauthorization. Changed selections revoke old tokens, retain the registered client, require fresh administrator consent, and keep the new permissions within the client request and administrator selection. Advertised all supported scopes while keeping the default consent read-only. Added OAuth, UI and protocol regression tests.
+
+- MCP Server v1.1.1<br/>
+Preserve plugin health when the optional provider contract is absent or fails, and report provider availability explicitly without leaking exceptions. Show a waiting cursor only during active dependency installation. Added snapshot and cursor regression coverage.
+
+- UPS Monitor v1.0.6<br/>
+Register the read-only `ups_adj__status` MCP tool with cached mains, countdown, monitoring state and measurement freshness; stale or unavailable data is reported as unknown. Added regression coverage without accessing GPIO.
+
+(Martin Pihrt) - MCP Server v1.1.0<br/>
+Added optional administrator-consented OAuth for ChatGPT with PKCE S256, rotating refresh tokens, resource binding and revocation. Fixed Bearer tokens for Codex remain available. Added public discovery and existing-login integration, connection management, complete localized help and verified ChatGPT web setup instructions. All OAuth tests are maintained in the plugin repository.
+
+(Martin Pihrt) - MCP Server v1.0.4<br/>
+Added standard Back buttons at the top and bottom of the detailed help page, both linking directly to MCP settings. Moved the complete MCP plugin integration suite from the core repository into plugin-owned isolated test cases, covering supported old-core fail-closed behavior and current safety-aware control.
+
+(Martin Pihrt) - MCP Server v1.0.3<br/>
+Added the standard Show in footer switch and Home button linking to MCP settings. Footer visibility persists, updates immediately and stays hidden across subsequent status changes. Changing only this display setting preserves the listener. Existing installations keep the footer enabled by default. Reused existing translated UI strings and added core integration regression coverage.
+
+(Martin Pihrt) - Shelly Cloud Integration v1.0.9<br/>
+Corrected the HTTP response log message to translate its template before formatting the status code, making it extractable and usable by all language catalogs.
+
+(Martin Pihrt) - MCP Server v1.0.2<br/>
+The externally managed Python message now directs administrators to the OSPy installer runtime migration option. Clarified that the installer prepares the environment and systemd service, while the plugin installs only its own dependencies into the running interpreter. Updated settings guidance, help, README and regression coverage.
+
+(Martin Pihrt) - MCP Server v1.0.1<br/>
+Matched the Linux System Updater layout with blue panels, status cards and switches. Removed the duplicate version line. Corrected nested plugin redirects for settings and all client/token actions. Dependency installation now stays on the page with bounded sanitized live output, actionable failures, cancellation and timeout. Added installer and actual nested-route regression tests.
+
+(Martin Pihrt) - MCP Server v1.0.0<br/>
+Added an opt-in standard plugin providing authenticated Streamable HTTP MCP at /mcp on a separate asyncio worker. Includes independent client permissions and token administration, bounded safety-aware Run-Once requests, validated program/settings edits, native diagnostics and local backups, explicit plugin registration, a parameter-free bounded audit, administrator/CSRF-protected settings and dependency installation, documentation and protocol/integration regression tests. Station starts require the accompanying safety-aware Run-Once core change. Requires Python 3.11.2 or newer. MCP credentials and audit use the OSPy data directory and participate in consistent system backup/restore. Added English documentation and detailed in-application installation, configuration and deployment guidance. Generated Wiki source links follow the declared official beta source for MCP, with its published page included in the catalog.
+
 November 22 2026
 ----------------
 (Martin Pihrt) - Thermostat v1.1.5<br/>

@@ -1,0 +1,47 @@
+#mcpServer { max-width: 1180px; }
+#mcpServer .title { font-size: 1.75em; font-weight: bold; margin: 10px 0; }
+#mcpServer .mcpActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+#mcpServer .mcpHelp { background: #535fe0; }
+#mcpServer .mcpDashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 14px 0; }
+#mcpServer .mcpDashboard article { border: 1px solid #c8cfda; border-radius: 8px; padding: 10px; background: #f8faff; min-width: 0; }
+#mcpServer .mcpDashboard span, #mcpServer .mcpDashboard strong { display: block; overflow-wrap: anywhere; }
+#mcpServer .mcpDashboard span { color: #5c6572; font-size: .9em; }
+#mcpServer .mcpDashboard strong { margin-top: 5px; color: #17233d; }
+#mcpServer .mcpCard { border: 2px solid #2e3959; border-radius: 9px; padding: 12px; margin: 14px 0; background: #fff; }
+#mcpServer .mcpCard > summary { cursor: pointer; font-weight: bold; color: #17233d; }
+#mcpServer .mcpCard h3 { margin-top: 0; }
+#mcpServer .mcpRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+#mcpServer .mcpOptions { width: 100%; }
+#mcpServer .mcpOptions td { vertical-align: top; text-transform: none; padding: 7px; }
+#mcpServer .mcpOptions td:first-child { width: 300px; }
+#mcpServer input[type=text], #mcpServer input[type=number], #mcpServer input[type=password] { box-sizing: border-box; max-width: 100%; border: 1px solid #aeb7c5; border-radius: 5px; padding: 5px; }
+#mcpServer .mcpOptions input[type=text] { width: 95%; }
+#mcpServer small { display: block; margin-top: 4px; color: #5c6572; }
+#mcpServer .mcpSwitch { position: relative; display: inline-block; flex: 0 0 50px; width: 50px; height: 24px; vertical-align: middle; }
+#mcpServer .mcpSwitch input { opacity: 0; width: 0; height: 0; position: absolute; }
+#mcpServer .mcpSwitch > span { position: absolute; cursor: pointer; inset: 0; background: #c43a43; border-radius: 24px; transition: .2s; }
+#mcpServer .mcpSwitch > span::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+#mcpServer .mcpSwitch input:checked + span { background: #27864a; }
+#mcpServer .mcpSwitch input:checked + span::before { transform: translateX(26px); }
+#mcpServer .mcpSwitch input:focus-visible + span { outline: 3px solid #5364e0; outline-offset: 3px; }
+#mcpServer .mcpToggle { display: inline-flex; gap: 8px; align-items: center; margin-right: 10px; }
+#mcpServer .mcpToken { flex: 1 1 24em; min-width: 8em; font-family: monospace; }
+#mcpServer .mcpClient { border: 1px solid #c8cfda; border-radius: 7px; margin: 12px 0; padding: 10px; background: #f8faff; }
+#mcpServer .mcpClient h4 { margin: 0 0 10px; color: #17233d; }
+#mcpServer .mcpWarning { padding: 10px; margin: 10px 0; border-left: 5px solid #a01822; background: #ffecef; color: #7d1018; white-space: pre-wrap; }
+#mcpServer .mcpHidden, #mcpServer [hidden] { display: none !important; }
+#mcpServer .mcpOutput { box-sizing: border-box; min-height: 180px; max-height: 430px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #aeb7c5; border-radius: 6px; background: #111827; color: #e5eefc; padding: 10px; }
+#mcpServer .mcpScroll { overflow-x: auto; }
+#mcpServer .mcpScroll table { width: 100%; border-collapse: collapse; }
+#mcpServer .mcpScroll th, #mcpServer .mcpScroll td { padding: 7px; border-bottom: 1px solid #d8dde5; text-align: left; text-transform: none; }
+#mcpServer button:enabled { cursor: pointer; }
+#mcpServer button:disabled { opacity: .6; cursor: not-allowed; }
+#mcpServer #mcpInstallForm[aria-busy=true] #mcpInstallButton:disabled { cursor: wait; }
+#mcpServer .mcpInstallMessage { color: #17233d; font-weight: bold; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  #mcpServer .mcpOptions, #mcpServer .mcpOptions tbody, #mcpServer .mcpOptions tr, #mcpServer .mcpOptions td { display: block; box-sizing: border-box; width: 100%; }
+  #mcpServer .mcpOptions td:first-child { width: 100%; }
+  #mcpServer .mcpOptions input[type=text] { width: 100%; }
+  #mcpServer .mcpDashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #mcpServer .mcpToggle { margin-bottom: 8px; }
+}

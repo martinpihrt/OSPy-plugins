@@ -786,3 +786,19 @@ class log_csv(ProtectedPage):  # save log file from web as csv file type
             msg = _('An internal error was found in the system, see the error log for more information. The error is in part:') + ' '
             msg += _('ping_monitor -> log_csv GET')
             return self.core_render.notice('/', msg)
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('last_cycle', 'last_error'), health_lock)
+    return snapshot('ping_monitor', enabled=plugin_options.get('use_ping', False), running=alive(sender), state=state,
+                    data=select(status, ('ping1', 'ping2', 'ping3', 'rtt1', 'rtt2', 'rtt3', 'ping_1', 'ping_2', 'ping_3')), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='All three cached server reachability flags and last polling/error timestamps; no new pings or restart.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

@@ -194,3 +194,18 @@ class download_page(ProtectedPage):
             log.info(NAME, _(u'No image file from downloading. Retry'))
             raise web.seeother(plugin_url(settings_page), True)
 
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = {}
+    return snapshot('webcam', enabled=cam_options.get('enabled', False), running=None, state=state,
+                    data=select(cam_options, ('resolution', 'flip_h', 'flip_v', 'installed_fswebcam')), measured=False, max_age=300,
+                    units={})
+
+
+def mcp_register(register):
+    register(name='status', description='Configured webcam resolution/flips, enabled state and cached fswebcam availability; no capture or image data.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

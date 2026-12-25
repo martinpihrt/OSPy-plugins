@@ -596,3 +596,19 @@ class log_csv(ProtectedPage):  # save log file from web as csv file type
         web.header('Content-type', content) 
         web.header('Content-Disposition', 'attachment; filename="log.csv"')
         return data
+
+def mcp_status():
+    """Explicit cached read adapter; does not poll hardware or change settings."""
+    from plugins.mcp_server.readonly import (
+        alive, cached_sources, select, snapshot, state_copy, worker_values)
+    state = state_copy(health_state, ('testing', 'last_test', 'last_error'), health_lock)
+    return snapshot('speed_monitor', enabled=speed_options.get('use_monitor', False), running=alive(sender), state=state,
+                    data=worker_values(sender, ('ping', 'down', 'up')), measured=True, max_age=86400,
+                    units={'ping': 'ms', 'down': 'Mbit/s', 'up': 'Mbit/s'})
+
+
+def mcp_register(register):
+    register(name='status', description='Last cached ping in milliseconds and upload/download in Mbit/s, test-running state and sample validity; does not start a speed test.',
+             handler=mcp_status,
+             schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+             permission='read')

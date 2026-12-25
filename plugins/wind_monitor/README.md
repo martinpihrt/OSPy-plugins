@@ -104,3 +104,7 @@ Visit [Martin Pihrt's blog](https://pihrt.com/clanky/moje-raspberry-pi-plugin-pr
 For the RS485 source, connect the ZTS-3000-FSJT to the adapter with the correct A/B polarity and common reference according to the hardware manuals. Configure the shared serial port and baud rate in RS485 Communication before enabling RS485 measurement in Wind Monitor.
 
 Sensor product page: [ZTS-3000-FSJT RS485 wind speed sensor](https://www.laskakit.cz/yoc-fs-cidlo-rychlosti-vetru-anemometr/?variantId=12676)
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.

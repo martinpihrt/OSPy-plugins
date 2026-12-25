@@ -91,3 +91,7 @@ The LCD controller is re-initialized at the start of each display cycle without 
 [![](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/lcd_display/static/images/pcf8574_map.png?raw=true)](https://github.com/martinpihrt/OSPy-plugins/blob/master/plugins/lcd_display/static/images/pcf8574_map.png)    
 
 Visit [Martin Pihrt's blog](https://pihrt.com/clanky/arduino-uno-deska-i2c-lcd-16x2). for more information.
+
+## MCP integration
+
+This plugin supports read-only access through MCP Server. See the [MCP Server guide](https://github.com/martinpihrt/OSPy/blob/beta/ospy/docs/MCP_Server.md) for connection instructions and the complete command reference.
